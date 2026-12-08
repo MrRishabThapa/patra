@@ -7,6 +7,11 @@ export interface PatchNote {
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    version: '1.1.0',
+    title: 'प्रोफाइल फोटो थपियो',
+    items: [{ key: 'प्रोफाइल फोटो', text: 'सेटिङबाट आफ्नो फोटो राख्न सकिन्छ; त्यो गृहपृष्ठमा देखिन्छ।' }],
+  },
+  {
     version: '1.0.0',
     title: 'पहिलो संस्करण',
     items: [
