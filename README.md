@@ -76,7 +76,7 @@ All names and questions below are made-up sample data.
 - There is no need to save: your writing is stored as you type.
 - Without internet everything still works. Changes are sent the next time the app is open and online.
 - **रो** on a text box turns Roman typing on or off. Turn it off if you use a Nepali keyboard.
-- **सेटिङ** (Settings) has your name, language (**भाषा / Language**), theme and sync status.
+- **सेटिङ** (Settings) has your name and profile picture, language (**भाषा / Language**), theme and sync status.
 
 ## For developers
 
