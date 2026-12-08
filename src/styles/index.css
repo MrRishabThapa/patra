@@ -1,0 +1,281 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --surface-2: #f1eee7;
+  --ink: #1f2523;
+  --ink-2: #5d6764;
+  --line: #e3ded3;
+  --accent: #4f8a7b;
+  --accent-soft: #e4efec;
+  --on-accent: #ffffff;
+  --amber: #96660a;
+  --amber-soft: #fbefd5;
+  --danger: #b3463c;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #14181b;
+  --surface: #1c2226;
+  --surface-2: #252c31;
+  --ink: #eceeed;
+  --ink-2: #a3aeb2;
+  --line: #313a40;
+  --accent: #7fb5a6;
+  --accent-soft: #223631;
+  --on-accent: #10201c;
+  --amber: #e7bb5c;
+  --amber-soft: #3a2f17;
+  --danger: #ee8d82;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-ctl border border-line bg-surface px-3.5 py-3 text-ink outline-none;
+  }
+  .field:focus {
+    @apply border-accent;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface p-4;
+  }
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-ctl px-4 font-semibold transition-transform active:scale-[0.98] disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-on-accent;
+  }
+  .btn-soft {
+    @apply btn bg-accent-soft text-ink;
+  }
+  .btn-plain {
+    @apply btn border border-line bg-surface text-ink;
+  }
+  .chip {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-1 rounded-full border border-line bg-surface px-4 font-medium;
+  }
+  .chip-on {
+    @apply border-accent bg-accent text-on-accent;
+  }
+  .iconbtn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 active:bg-surface-2 disabled:opacity-30;
+  }
+}
+
+/* ---------- the paper (preview, cards and print use the same markup) ---------- */
+
+.paper {
+  color: #000;
+  font-family: Mukta, 'Noto Sans Devanagari', serif;
+  font-size: 12pt;
+  line-height: 1.55;
+}
+.paper-head {
+  text-align: center;
+}
+.paper-school {
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.paper-exam {
+  font-size: 14pt;
+  font-weight: 600;
+}
+.paper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6mm;
+  margin-top: 2mm;
+  padding: 1mm 0;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  font-weight: 600;
+}
+.paper-instructions {
+  margin-top: 2mm;
+  text-align: center;
+}
+.paper-group {
+  margin: 4mm 0 1mm;
+  text-align: center;
+  font-weight: 700;
+  break-after: avoid;
+}
+.q {
+  display: flex;
+  gap: 2mm;
+  margin-top: 3.5mm;
+}
+.q-no {
+  min-width: 8mm;
+  font-weight: 700;
+}
+.q-body {
+  flex: 1;
+  min-width: 0;
+}
+.q-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3mm;
+  break-inside: avoid;
+}
+.q-instruction {
+  font-weight: 600;
+  white-space: pre-wrap;
+  break-after: avoid;
+}
+.q-marks {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.q-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.q-passage {
+  margin: 1.5mm 0;
+  white-space: pre-wrap;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+.q-poem {
+  margin: 1.5mm 0 1.5mm 8mm;
+  white-space: pre-wrap;
+}
+.q-item {
+  display: flex;
+  gap: 2mm;
+  margin-top: 0.8mm;
+  break-inside: avoid;
+}
+.q-label {
+  min-width: 8mm;
+  flex-shrink: 0;
+}
+.q-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 4mm;
+}
+.q-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1mm 6mm;
+  margin: 1.5mm 0;
+  padding: 1mm 3mm;
+  border: 1px solid #000;
+  break-inside: avoid;
+}
+.q-table {
+  width: 100%;
+  margin-top: 1.5mm;
+  border-collapse: collapse;
+}
+.q-table th,
+.q-table td {
+  border: 1px solid #000;
+  padding: 0.5mm 3mm;
+  text-align: left;
+  vertical-align: top;
+}
+.q-table tr {
+  break-inside: avoid;
+}
+.q-blank {
+  display: inline-block;
+  width: 24mm;
+  border-bottom: 1px solid #000;
+  vertical-align: baseline;
+}
+.q-or {
+  margin: 1.5mm 0;
+  text-align: center;
+  font-weight: 700;
+  break-after: avoid;
+}
+.paper u {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.paper-end {
+  margin-top: 6mm;
+  text-align: center;
+}
+
+/* A4 sheet on screen; scaled to the phone width by the preview */
+.a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15mm;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.18);
+}
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+@media print {
+  :root,
+  :root[data-theme='dark'] {
+    --bg: #fff;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  /* not flex: that would shrink a short paper to the width of its longest line */
+  .a4-wrap {
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  /* undo the on-screen zoom that fits A4 into the phone */
+  .a4 {
+    zoom: 1 !important;
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}
