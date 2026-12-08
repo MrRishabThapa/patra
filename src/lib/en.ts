@@ -41,6 +41,7 @@ export const EN: Record<string, string> = {
   'धेरै पटक प्रयास भयो। केही बेरपछि फेरि गर्नुहोस्।': 'Too many tries. Wait a little and try again.',
   'लगइन गर्न इन्टरनेट चाहिन्छ।': 'Logging in needs internet.',
   'लगइन हुन सकेन। फेरि प्रयास गर्नुहोस्।': 'Could not log in. Try again.',
+  'यो फोनमा अर्को खाताका प्रश्नपत्र छन्। पहिलेकै इमेलबाट लगइन गर्नुहोस्।': 'This phone holds papers from another account. Log in with the same email as before.',
 
   // home and paper list
   'शुभ प्रभात': 'Good morning',
