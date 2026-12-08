@@ -236,6 +236,7 @@ test('the interface switches to English, the paper stays Nepali', async ({ page 
   await expect(sheet).toContainText('कक्षा');
   await expect(sheet).toContainText('नेपाल सुन्दर देश हो।');
   await expect(sheet).not.toContainText(/[A-Za-z]{3,}/);
+  await expect(sheet).not.toContainText(/[0-9]/);
 
   await page.goto('/settings');
   await page.getByRole('radio', { name: 'नेपाली', exact: true }).click();
