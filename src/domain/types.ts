@@ -50,6 +50,8 @@ export interface Question extends Base {
 
 export interface Profile extends Base {
   display_name: string;
+  /** a small JPEG data URL; missing until she first sets one */
+  avatar?: string | null;
 }
 
 /* ---------- question content ---------- */
