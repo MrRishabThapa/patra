@@ -250,6 +250,11 @@ export const EN: Record<string, string> = {
 
   // settings and sync
   'तपाईंको नाम': 'Your name',
+  'प्रोफाइल फोटो': 'Profile picture',
+  'फोटो राख्नुहोस्': 'Add photo',
+  'फोटो बदल्नुहोस्': 'Change photo',
+  'फोटो हटाउनुहोस्': 'Remove photo',
+  'यो फोटो खोल्न सकिएन। अर्को फोटो छान्नुहोस्।': 'Could not open that photo. Choose another one.',
   'प्रश्नपत्र जहिले पनि नेपालीमै छापिन्छ।': 'Question papers are always printed in Nepali.',
   'थिम': 'Theme',
   'उज्यालो': 'Light',
@@ -282,6 +287,8 @@ export const EN: Record<string, string> = {
   // patch notes
   'अद्यावधिक विवरण': 'What’s new',
   'पहिलो संस्करण': 'First version',
+  'प्रोफाइल फोटो थपियो': 'Profile picture',
+  'सेटिङबाट आफ्नो फोटो राख्न सकिन्छ; त्यो गृहपृष्ठमा देखिन्छ।': 'Add your photo in Settings; it shows on the home screen.',
   'प्रश्नपत्र': 'Papers',
   'विद्यालय र कक्षा छानेर नयाँ प्रश्नपत्र बनाउनुहोस्।': 'Choose a school and class to make a new question paper.',
   'ढाँचाहरू': 'Question types',
