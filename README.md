@@ -4,6 +4,10 @@ A Nepali-language exam question-paper builder for a Nepali teacher, made to be i
 Android phone from Chrome. She picks a school and class, fills structured templates, and prints
 or saves an A4 PDF. It works offline and syncs to Supabase when set up.
 
+The interface is in Nepali, with an English option in Settings. New interface text is written in
+Nepali inside `t()` and translated in `src/lib/en.ts`; a test fails if a translation is missing.
+The printed paper is always Nepali.
+
 ## Run it
 
 ```bash
