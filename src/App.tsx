@@ -1,0 +1,54 @@
+import { usePath } from './lib/router';
+import { Builder } from './screens/Builder';
+import { Home } from './screens/Home';
+import { Login } from './screens/Login';
+import { NewDetails, PickClass, PickSchool } from './screens/NewPaper';
+import { PaperDetails } from './screens/PaperDetails';
+import { Papers } from './screens/Papers';
+import { PatchNotes } from './screens/PatchNotes';
+import { Preview } from './screens/Preview';
+import { QuestionEditor } from './screens/QuestionEditor';
+import { Schools } from './screens/Schools';
+import { Settings } from './screens/Settings';
+import { TemplatePicker } from './screens/TemplatePicker';
+import { useSync } from './sync/useSync';
+import { TabBar } from './ui/bits';
+import { Feedback } from './ui/feedback';
+import { UpdateBanner } from './ui/UpdateBanner';
+
+function Screen({ path }: { path: string }) {
+  const url = new URL(path, location.origin);
+  const [a, b, c, d] = url.pathname.split('/').filter(Boolean);
+  if (a === 'papers') return <Papers />;
+  if (a === 'schools') return <Schools />;
+  if (a === 'settings') return <Settings />;
+  if (a === 'patch-notes') return <PatchNotes />;
+  if (a === 'new') {
+    if (c) return <NewDetails key={c} schoolId={b} classId={c} />;
+    if (b) return <PickClass schoolId={b} />;
+    return <PickSchool />;
+  }
+  if (a === 'paper' && b) {
+    if (c === 'add') return <TemplatePicker paperId={b} />;
+    if (c === 'q' && d) return <QuestionEditor key={d} paperId={b} id={d} type={url.searchParams.get('type')} />;
+    if (c === 'preview') return <Preview paperId={b} />;
+    if (c === 'details') return <PaperDetails key={b} paperId={b} />;
+    return <Builder key={b} paperId={b} />;
+  }
+  return <Home />;
+}
+
+const TAB_PATHS = ['/', '/papers', '/schools', '/settings'];
+
+export function App() {
+  const path = usePath();
+  const { allowed } = useSync();
+  return (
+    <>
+      {allowed ? <Screen path={path} /> : <Login />}
+      {allowed && TAB_PATHS.includes(path) && <TabBar path={path} />}
+      <Feedback />
+      <UpdateBanner />
+    </>
+  );
+}
