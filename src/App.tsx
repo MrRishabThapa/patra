@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import { useLang } from './lib/i18n';
 import { usePath } from './lib/router';
 import { Builder } from './screens/Builder';
 import { Home } from './screens/Home';
@@ -43,10 +45,14 @@ const TAB_PATHS = ['/', '/papers', '/schools', '/settings'];
 export function App() {
   const path = usePath();
   const { allowed } = useSync();
+  const lang = useLang();
   return (
     <>
-      {allowed ? <Screen path={path} /> : <Login />}
-      {allowed && TAB_PATHS.includes(path) && <TabBar path={path} />}
+      {/* remounted when the language changes, so every string is read again */}
+      <Fragment key={lang}>
+        {allowed ? <Screen path={path} /> : <Login />}
+        {allowed && TAB_PATHS.includes(path) && <TabBar path={path} />}
+      </Fragment>
       <Feedback />
       <UpdateBanner />
     </>
