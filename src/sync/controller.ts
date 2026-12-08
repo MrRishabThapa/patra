@@ -1,12 +1,13 @@
 /**
  * Session, triggers and status. supabase-js is loaded only when it's needed.
- * Syncs on open, when the phone comes back online or to the app, and a few seconds after edits.
+ * Syncs on open, when the phone comes back online or to the app, and a few seconds after edits;
+ * retries while anything is unsent. Nothing runs while the app is closed.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { db } from '../db/db';
 import { onWrite } from '../db/repo';
 import { AUTH_STORAGE_KEY, OWNER_KEY, SIGNED_IN_KEY, SUPABASE_KEY, SUPABASE_URL, syncConfigured } from './config';
-import { resetCursors, syncAll } from './engine';
+import { pendingCount, resetCursors, syncAll } from './engine';
 import { classify, MESSAGES, signInMessage, SyncError } from './errors';
 import { supabaseRemote } from './remote';
 
@@ -63,30 +64,52 @@ const client = () =>
     }),
   ));
 
-let running: Promise<void> | null = null;
+async function syncOnce(): Promise<void> {
+  if (!state.configured || !read(SIGNED_IN_KEY)) return;
+  if (!navigator.onLine) return set({ error: new SyncError('offline', MESSAGES.offline) });
+  set({ syncing: true, error: null });
+  try {
+    const sb = await client();
+    const { data, error } = await sb.auth.getSession();
+    if (!data.session) throw error ? classify(error) : new SyncError('auth', MESSAGES.auth);
+    const r = await syncAll(supabaseRemote(sb));
+    set({ error: r.error, lastSyncedAt: r.error ? state.lastSyncedAt : new Date().toISOString() });
+  } catch (e) {
+    set({ error: classify(e) });
+  } finally {
+    set({ syncing: false });
+  }
+}
 
-/** One push-then-pull. Never throws; problems land in state.error. */
+let running: Promise<void> | null = null;
+let again = false;
+
+/**
+ * Push then pull. Never throws; problems land in state.error. A call made while one is running
+ * runs another round after it, so something typed meanwhile isn't left waiting.
+ */
 export function syncNow(): Promise<void> {
-  if (running) return running;
+  if (running) {
+    again = true;
+    return running;
+  }
   running = (async () => {
-    if (!state.configured || !read(SIGNED_IN_KEY)) return;
-    if (!navigator.onLine) return set({ error: new SyncError('offline', MESSAGES.offline) });
-    set({ syncing: true, error: null });
-    try {
-      const sb = await client();
-      const { data, error } = await sb.auth.getSession();
-      if (!data.session) throw error ? classify(error) : new SyncError('auth', MESSAGES.auth);
-      const r = await syncAll(supabaseRemote(sb));
-      set({ error: r.error, lastSyncedAt: r.error ? state.lastSyncedAt : new Date().toISOString() });
-    } catch (e) {
-      set({ error: classify(e) });
-    } finally {
-      set({ syncing: false });
-    }
+    do {
+      again = false;
+      await syncOnce();
+    } while (again && !state.error);
   })().finally(() => {
     running = null;
   });
   return running;
+}
+
+/** A phone can say it is online on a connection that goes nowhere, so unsent work is retried. */
+const RETRY_MS = 20_000;
+
+async function retry(): Promise<void> {
+  if (document.visibilityState !== 'visible' || !navigator.onLine || state.error?.kind === 'auth') return;
+  if (state.error || (await pendingCount()) > 0) void syncNow();
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -100,6 +123,7 @@ export async function initSync(): Promise<void> {
     timer = setTimeout(() => void (navigator.onLine && syncNow()), 3000);
   });
   window.addEventListener('online', () => void syncNow());
+  setInterval(() => void retry(), RETRY_MS);
   document.addEventListener('visibilitychange', () => void (navigator.onLine && syncNow()));
   set({ lastSyncedAt: ((await db.meta.get('sync:lastSyncedAt'))?.value as string | undefined) ?? null });
   if (navigator.onLine) void syncNow();
