@@ -6,7 +6,7 @@ import { addQuestion, createPaper } from '../db/repo';
 import { DEFAULT_INSTRUCTIONS, presetFor, presetQuestions } from '../domain/presets';
 import { finishFlow, navigate } from '../lib/router';
 import { useAutosave } from '../lib/useAutosave';
-import { className } from '../paper/PaperSheet';
+import { classLabel, t } from '../lib/i18n';
 import { Header, Page } from '../ui/bits';
 import { DetailsForm, type Details } from './DetailsForm';
 import { ClassForm, SchoolForm } from './SchoolForms';
@@ -27,14 +27,14 @@ export function PickSchool() {
   const next = (id: string) => navigate(`/new/${id}`);
   return (
     <>
-      <Header title="विद्यालय छान्नुहोस्" back="/" />
+      <Header title={t('विद्यालय छान्नुहोस्')} back="/" />
       <Page className="space-y-3">
         {schools?.map((s) => <Pick key={s.id} title={s.name} subtitle={s.address} onClick={() => next(s.id)} />)}
         {adding || schools?.length === 0 ? (
           <SchoolForm onDone={next} onCancel={schools?.length ? () => setAdding(false) : undefined} />
         ) : (
           <button className="btn-soft w-full" onClick={() => setAdding(true)}>
-            <Plus size={22} /> विद्यालय थप्नुहोस्
+            <Plus size={22} /> {t('विद्यालय थप्नुहोस्')}
           </button>
         )}
       </Page>
@@ -48,14 +48,14 @@ export function PickClass({ schoolId }: { schoolId: string }) {
   const next = (id: string) => navigate(`/new/${schoolId}/${id}`);
   return (
     <>
-      <Header title="कक्षा छान्नुहोस्" back="/new" />
+      <Header title={t('कक्षा छान्नुहोस्')} back="/new" />
       <Page className="space-y-3">
-        {classes?.map((c) => <Pick key={c.id} title={className(c)} onClick={() => next(c.id)} />)}
+        {classes?.map((c) => <Pick key={c.id} title={classLabel(c)} onClick={() => next(c.id)} />)}
         {adding || classes?.length === 0 ? (
           <ClassForm schoolId={schoolId} onDone={next} onCancel={classes?.length ? () => setAdding(false) : undefined} />
         ) : (
           <button className="btn-soft w-full" onClick={() => setAdding(true)}>
-            <Plus size={22} /> कक्षा थप्नुहोस्
+            <Plus size={22} /> {t('कक्षा थप्नुहोस्')}
           </button>
         )}
       </Page>
@@ -101,11 +101,11 @@ function NewDetailsForm({ schoolId, classId, grade }: { schoolId: string; classI
       <DetailsForm value={details} onChange={setDetails} />
       {preset && (
         <button className="btn-soft w-full" disabled={busy} onClick={() => void create(true)}>
-          CDC ढाँचाबाट सुरु गर्नुहोस्
+          {t('CDC ढाँचाबाट सुरु गर्नुहोस्')}
         </button>
       )}
       <button className="btn-primary w-full" disabled={busy} onClick={() => void create(false)}>
-        प्रश्न थप्न सुरु गर्नुहोस्
+        {t('प्रश्न थप्न सुरु गर्नुहोस्')}
       </button>
     </Page>
   );
@@ -119,7 +119,7 @@ export function NewDetails({ schoolId, classId }: { schoolId: string; classId: s
   }, [classes, klass]);
   return (
     <>
-      <Header title="प्रश्नपत्र विवरण" back={`/new/${schoolId}`} />
+      <Header title={t('प्रश्नपत्र विवरण')} back={`/new/${schoolId}`} />
       {klass && <NewDetailsForm schoolId={schoolId} classId={classId} grade={klass.grade} />}
     </>
   );
