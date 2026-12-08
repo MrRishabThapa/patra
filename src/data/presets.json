@@ -1,0 +1,47 @@
+{
+  "_about": "CDC patterns used by 'CDC ढाँचाबाट सुरु गर्नुहोस्'. Question order for class 8 and all per-question marks are not confirmed from an official paper: correct this file from real papers. 'data' overrides the template's empty content.",
+  "defaultInstructions": "दिइएका निर्देशनका आधारमा आफ्नै शैलीमा सकेसम्म सिर्जनात्मक उत्तर दिनुहोस्।",
+  "grades": {
+    "8": {
+      "full_marks": 50,
+      "time": "२ घण्टा",
+      "questions": [
+        { "type": "matching", "instruction": "दिइएका शब्दको अर्थ जोडा मिलाउनुहोस्।" },
+        { "type": "blanks", "instruction": "कोष्ठकका शब्दमध्ये उपयुक्त शब्द छानी खाली ठाउँ भर्नुहोस्।" },
+        { "type": "blanks", "instruction": "दिइएका वाक्य पूरा गर्नुहोस्।" },
+        { "type": "passage" },
+        { "type": "identify" },
+        { "type": "transform" },
+        { "type": "writing", "kind": "letter" },
+        { "type": "writing", "kind": "essay", "data": { "words": 150 } }
+      ]
+    },
+    "9": {
+      "full_marks": 75,
+      "time": "३ घण्टा",
+      "questions": [
+        { "group": "क", "type": "matching" },
+        { "group": "क", "type": "blanks", "data": { "mode": "passage" } },
+        { "group": "क", "type": "identify", "instruction": "रेखाङ्कित उखान वा अनुकरणात्मक शब्द पहिचान गरी वाक्यमा प्रयोग गर्नुहोस्।" },
+        { "group": "क", "type": "correction", "instruction": "वर्णविन्यास मिलाई शुद्ध पारी लेख्नुहोस्।" },
+        { "group": "क", "type": "identify" },
+        { "group": "ख", "type": "identify", "instruction": "रेखाङ्कित शब्दबाट उपसर्ग, प्रत्यय, समास वा द्वित्व पहिचान गर्नुहोस्।" },
+        { "group": "ख", "type": "transform", "instruction": "तलको अनुच्छेदलाई निर्देशनअनुसार काल परिवर्तन गर्नुहोस्।" },
+        { "group": "ख", "type": "transform", "alt": "transform" },
+        { "group": "ख", "type": "transform", "instruction": "कोष्ठकमा दिइएको निर्देशनअनुसार वाक्य रूपान्तरण गर्नुहोस्।" },
+        { "group": "ख", "type": "passage", "instruction": "तलको अनुच्छेद पढी व्याकरणसम्बन्धी प्रश्नको उत्तर लेख्नुहोस्।" },
+        { "group": "ग", "type": "passage" },
+        { "group": "ग", "type": "writing", "kind": "biography", "alt": "writing:biography", "altInstruction": "दिइएका बुँदाका आधारमा आत्मपरक निबन्ध लेख्नुहोस्।" },
+        { "group": "ग", "type": "writing", "kind": "letter", "alt": "writing:news" },
+        { "group": "ग", "type": "writing", "kind": "notes" },
+        { "group": "ग", "type": "writing", "kind": "summary" },
+        { "group": "ग", "type": "poem" },
+        { "group": "ग", "type": "passage" },
+        { "group": "ग", "type": "long" },
+        { "group": "ग", "type": "writing", "kind": "explain", "alt": "writing:explain" },
+        { "group": "ग", "type": "long", "instruction": "समीक्षात्मक उत्तर लेख्नुहोस्।", "alt": "long" },
+        { "group": "ग", "type": "writing", "kind": "essay", "alt": "writing:essay", "data": { "words": 150 } }
+      ]
+    }
+  }
+}
