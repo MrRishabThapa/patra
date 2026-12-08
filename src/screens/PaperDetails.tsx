@@ -6,6 +6,7 @@ import { goBack } from '../lib/router';
 import { useAutosave } from '../lib/useAutosave';
 import { Header, Page } from '../ui/bits';
 import { DetailsForm, type Details } from './DetailsForm';
+import { t } from '../lib/i18n';
 
 function Edit({ paper }: { paper: Paper }) {
   const { exam_name, subject, full_marks, pass_marks, time, instructions } = paper;
@@ -20,7 +21,7 @@ function Edit({ paper }: { paper: Paper }) {
           goBack(`/paper/${paper.id}`);
         }}
       >
-        <Check size={20} /> भयो
+        <Check size={20} /> {t('भयो')}
       </button>
     </Page>
   );
@@ -30,7 +31,7 @@ export function PaperDetails({ paperId }: { paperId: string }) {
   const data = usePaper(paperId);
   return (
     <>
-      <Header title="प्रश्नपत्र विवरण" back={`/paper/${paperId}`} />
+      <Header title={t('प्रश्नपत्र विवरण')} back={`/paper/${paperId}`} />
       {data && <Edit paper={data.paper} />}
     </>
   );
