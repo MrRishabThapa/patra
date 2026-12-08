@@ -5,6 +5,7 @@ import type { School, SchoolClass } from '../domain/types';
 import { nep } from '../lib/nepali';
 import { Choices } from '../ui/bits';
 import { TextField } from '../ui/fields';
+import { num, t } from '../lib/i18n';
 
 export function SchoolForm({ school, onDone, onCancel }: { school?: School; onDone: (id: string) => void; onCancel?: () => void }) {
   const [name, setName] = useState(school?.name ?? '');
@@ -21,17 +22,17 @@ export function SchoolForm({ school, onDone, onCancel }: { school?: School; onDo
   };
   return (
     <form className="card space-y-3" onSubmit={submit} noValidate>
-      <TextField label="विद्यालयको नाम" value={name} onChange={setName} />
-      <TextField label="ठेगाना (ऐच्छिक)" value={address} onChange={setAddress} />
-      {error && <p className="text-danger">{error}</p>}
+      <TextField label={t('विद्यालयको नाम')} value={name} onChange={setName} />
+      <TextField label={t('ठेगाना (ऐच्छिक)')} value={address} onChange={setAddress} />
+      {error && <p className="text-danger">{t(error)}</p>}
       <div className="flex gap-2">
         {onCancel && (
           <button type="button" className="btn-plain flex-1" onClick={onCancel}>
-            रद्द गर्नुहोस्
+            {t('रद्द गर्नुहोस्')}
           </button>
         )}
         <button type="submit" className="btn-primary flex-1">
-          सुरक्षित गर्नुहोस्
+          {t('सुरक्षित गर्नुहोस्')}
         </button>
       </div>
     </form>
@@ -56,17 +57,17 @@ export function ClassForm({ schoolId, klass, onDone, onCancel }: { schoolId: str
   };
   return (
     <form className="card space-y-3" onSubmit={submit} noValidate>
-      <Choices label="कक्षा" value={grade} onChange={setGrade} options={GRADES.map((g) => [g, nep(g)])} />
-      <TextField label="सेक्सन (ऐच्छिक)" placeholder="जस्तै: क" value={section} onChange={setSection} />
-      {error && <p className="text-danger">{error}</p>}
+      <Choices label={t('कक्षा')} value={grade} onChange={setGrade} options={GRADES.map((g) => [g, num(g)])} />
+      <TextField label={t('सेक्सन (ऐच्छिक)')} placeholder={t('जस्तै: क')} value={section} onChange={setSection} />
+      {error && <p className="text-danger">{t(error)}</p>}
       <div className="flex gap-2">
         {onCancel && (
           <button type="button" className="btn-plain flex-1" onClick={onCancel}>
-            रद्द गर्नुहोस्
+            {t('रद्द गर्नुहोस्')}
           </button>
         )}
         <button type="submit" className="btn-primary flex-1">
-          सुरक्षित गर्नुहोस्
+          {t('सुरक्षित गर्नुहोस्')}
         </button>
       </div>
     </form>
