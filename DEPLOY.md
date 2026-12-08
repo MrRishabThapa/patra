@@ -3,7 +3,7 @@
 ## 1. Supabase (login and backup)
 
 1. Create a new project called `patra` at supabase.com.
-2. **SQL Editor** → paste all of [`supabase/migrations/20261208000000_init.sql`](supabase/migrations/20261208000000_init.sql) → Run.
+2. **SQL Editor** → run each file in [`supabase/migrations/`](supabase/migrations/), oldest first: paste, then Run.
 3. **Authentication → Users → Add user**: her email and a password, with auto-confirm on.
 4. **Authentication → Sign In / Providers**: turn **Allow new users to sign up** off.
 5. **Project Settings → API Keys**: copy the project URL and the **publishable** key (`sb_publishable_…`).
@@ -54,4 +54,5 @@ it would override the dashboard variables.
 ## Updating
 
 Bump `version` in `package.json`, add the matching entry at the top of `src/data/patchNotes.ts`,
-then deploy. Her app shows **नयाँ संस्करण आयो** the next time it opens online.
+then deploy. If the version adds a file in `supabase/migrations/`, run it **before** deploying.
+Her app shows **नयाँ संस्करण आयो** the next time it opens online.
