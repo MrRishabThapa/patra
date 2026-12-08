@@ -48,9 +48,8 @@ it would override the dashboard variables.
 
 ## The logo
 
-Replace `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` and `favicon.png` with the
-real logo at the same sizes (keep the maskable mark inside the middle 80%). The in-app “प” is the
-`Logo` component in `src/ui/bits.tsx`.
+`public/Logo.png` is the source. After changing it, run `npm run icons` and commit the new
+`icon-*.png`, `favicon.png` and `logo-mark.png`.
 
 ## Updating
 
