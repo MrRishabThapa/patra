@@ -17,6 +17,8 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run build && npm run preview',
+    // the tests run without login, whatever .env.local says (and never touch the real project)
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
     url: 'http://localhost:4174',
     reuseExistingServer: false,
     timeout: 180_000,
