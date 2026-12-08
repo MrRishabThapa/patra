@@ -16,7 +16,7 @@ function wanted(): string[] {
     if (file.endsWith('/en.ts')) continue;
     for (const m of code.matchAll(/\btr?\('((?:[^'\\]|\\.)*)'/g)) out.push(m[1]);
     for (const m of code.matchAll(/setError\('([^']+)'\)/g)) out.push(m[1]);
-    if (file.endsWith('/errors.ts')) for (const m of code.matchAll(/return '([^']+)'|\? '([^']+)'|: '([^']+)';/g)) out.push(m[1] ?? m[2] ?? m[3]);
+    if (/\/(errors|controller)\.ts$/.test(file)) for (const m of code.matchAll(/return '([^']+)'|\? '([^']+)'|: '([^']+)';/g)) out.push(m[1] ?? m[2] ?? m[3]);
     if (file.endsWith('/bits.tsx')) for (const m of code.matchAll(/label: '([^']+)'/g)) out.push(m[1]);
   }
   out.push(...Object.values(MESSAGES));
