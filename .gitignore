@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-sync-test
 dev-dist
 .env
 .env.*
