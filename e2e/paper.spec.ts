@@ -176,6 +176,20 @@ test('CDC pattern, dark theme and the other tabs', async ({ page }) => {
   await shot(page, '11-schools-dark');
 });
 
+test('light mode is one tap from home, even on a dark phone', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const theme = page.locator('html');
+  await expect(theme).toHaveAttribute('data-theme', 'dark');
+  await button(page, 'उज्यालो थिम').click();
+  await expect(theme).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(theme).toHaveAttribute('data-theme', 'light');
+  await shot(page, '12-home-light');
+  await button(page, 'अँध्यारो थिम').click();
+  await expect(theme).toHaveAttribute('data-theme', 'dark');
+});
+
 test('every template opens and saves', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
