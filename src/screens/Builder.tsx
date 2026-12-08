@@ -6,9 +6,9 @@ import { addQuestion, duplicateQuestion, moveQuestion, remove, restore } from '.
 import { presetFor, presetQuestions } from '../domain/presets';
 import { isEmptyContent, TEMPLATES } from '../domain/templates';
 import type { Question } from '../domain/types';
-import { addMarks, nep } from '../lib/nepali';
+import { classLabel, num, t } from '../lib/i18n';
+import { addMarks } from '../lib/nepali';
 import { navigate } from '../lib/router';
-import { className } from '../paper/PaperSheet';
 import { QuestionView } from '../paper/Render';
 import { syncNow } from '../sync/controller';
 import { Header, Page } from '../ui/bits';
@@ -26,16 +26,16 @@ function QuestionCard({ q, n, last, drag, onGrip }: { q: Question; n: number; la
   const dragging = drag?.id === q.id;
   const empty = isEmptyContent(q.content);
   const drop = async () => {
-    if (!(await confirmAsk(`प्रश्न नम्बर ${nep(n)} हटाउने?`, 'हटाउनुहोस्'))) return;
+    if (!(await confirmAsk(t('प्रश्न नम्बर {n} हटाउने?', { n: num(n) }), t('हटाउनुहोस्')))) return;
     await remove('questions', q.id);
-    toast('प्रश्न हटाइयो।', { label: 'फिर्ता ल्याउनुहोस्', run: () => void restore('questions', q.id) });
+    toast(t('प्रश्न हटाइयो।'), { label: t('फिर्ता ल्याउनुहोस्'), run: () => void restore('questions', q.id) });
   };
   return (
     <article data-question={q.id} className={`card p-0 ${dragging ? 'relative z-10 opacity-90 shadow-xl' : ''}`} style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}>
       <div className="flex items-center gap-2 pl-1 pr-3">
         <button
           className="iconbtn cursor-grab touch-none"
-          aria-label={`प्रश्न ${nep(n)} तानेर सार्नुहोस्`}
+          aria-label={t('प्रश्न {n} तानेर सार्नुहोस्', { n: num(n) })}
           onPointerDown={(e) => onGrip(e, 'down')}
           onPointerMove={(e) => onGrip(e, 'move')}
           onPointerUp={(e) => onGrip(e, 'up')}
@@ -44,30 +44,30 @@ function QuestionCard({ q, n, last, drag, onGrip }: { q: Question; n: number; la
           <GripVertical />
         </button>
         <button className="min-w-0 flex-1 py-3 text-left" onClick={open}>
-          <span className="font-bold">प्रश्न {nep(n)}</span>
-          <span className="text-ink-2"> · {TEMPLATES[q.template_type].name}</span>
+          <span className="font-bold">{t('प्रश्न {n}', { n: num(n) })}</span>
+          <span className="text-ink-2"> · {t(TEMPLATES[q.template_type].name)}</span>
         </button>
-        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold ${empty ? 'bg-amber-soft text-amber' : 'bg-surface-2'}`}>{empty ? 'खाली' : q.marks ? `${nep(q.marks)} अङ्क` : 'अङ्क छैन'}</span>
+        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold ${empty ? 'bg-amber-soft text-amber' : 'bg-surface-2'}`}>{empty ? t('खाली') : q.marks ? t('{n} अङ्क', { n: num(q.marks) }) : t('अङ्क छैन')}</span>
       </div>
-      <button className="relative mx-3 block max-h-40 w-[calc(100%-1.5rem)] overflow-hidden rounded-lg border border-line bg-white px-2 pb-2 text-left" onClick={open} aria-label={`प्रश्न ${nep(n)} सम्पादन गर्नुहोस्`}>
+      <button className="relative mx-3 block max-h-40 w-[calc(100%-1.5rem)] overflow-hidden rounded-lg border border-line bg-white px-2 pb-2 text-left" onClick={open} aria-label={t('प्रश्न {n} सम्पादन गर्नुहोस्', { n: num(n) })}>
         <div className="paper pointer-events-none" style={{ fontSize: '10.5pt' }}>
           <QuestionView content={q.content} number={n} />
         </div>
       </button>
       <div className="flex justify-between px-2 py-1">
-        <button className="iconbtn" aria-label="माथि सार्नुहोस्" disabled={n === 1} onClick={() => void moveQuestion(q.paper_id, q.id, n - 2)}>
+        <button className="iconbtn" aria-label={t('माथि सार्नुहोस्')} disabled={n === 1} onClick={() => void moveQuestion(q.paper_id, q.id, n - 2)}>
           <ArrowUp />
         </button>
-        <button className="iconbtn" aria-label="तल सार्नुहोस्" disabled={last} onClick={() => void moveQuestion(q.paper_id, q.id, n)}>
+        <button className="iconbtn" aria-label={t('तल सार्नुहोस्')} disabled={last} onClick={() => void moveQuestion(q.paper_id, q.id, n)}>
           <ArrowDown />
         </button>
-        <button className="iconbtn" aria-label="सम्पादन" onClick={open}>
+        <button className="iconbtn" aria-label={t('सम्पादन')} onClick={open}>
           <Pencil size={21} />
         </button>
-        <button className="iconbtn" aria-label="प्रतिलिपि" onClick={() => void duplicateQuestion(q)}>
+        <button className="iconbtn" aria-label={t('प्रतिलिपि')} onClick={() => void duplicateQuestion(q)}>
           <Copy size={21} />
         </button>
-        <button className="iconbtn" aria-label="हटाउनुहोस्" onClick={() => void drop()}>
+        <button className="iconbtn" aria-label={t('हटाउनुहोस्')} onClick={() => void drop()}>
           <Trash2 size={21} />
         </button>
       </div>
@@ -83,7 +83,7 @@ export function Builder({ paperId }: { paperId: string }) {
   const list = useRef<HTMLDivElement>(null);
 
   if (data === undefined || !questions) return null;
-  if (data === null) return <Header title="प्रश्नपत्र भेटिएन" back="/" />;
+  if (data === null) return <Header title={t('प्रश्नपत्र भेटिएन')} back="/" />;
   const { paper, school, klass } = data;
   const total = addMarks(questions.map((q) => q.marks));
   const match = paper.full_marks !== null && total === paper.full_marks;
@@ -118,34 +118,34 @@ export function Builder({ paperId }: { paperId: string }) {
         back="/"
         title={school?.name ?? ''}
         actions={
-          <button className="iconbtn" aria-label="विवरण सम्पादन" onClick={() => navigate(`/paper/${paperId}/details`)}>
+          <button className="iconbtn" aria-label={t('विवरण सम्पादन')} onClick={() => navigate(`/paper/${paperId}/details`)}>
             <Pencil size={21} />
           </button>
         }
       >
         <div className="px-2 text-ink-2">
-          <div className="truncate font-semibold text-ink">{paper.exam_name || 'परीक्षाको नाम लेखिएको छैन'}</div>
+          <div className="truncate font-semibold text-ink">{paper.exam_name || t('परीक्षाको नाम लेखिएको छैन')}</div>
           <div>
-            {className(klass)} · पूर्णाङ्क {paper.full_marks === null ? '—' : nep(paper.full_marks)}
+            {classLabel(klass)} · {t('पूर्णाङ्क')} {paper.full_marks === null ? '—' : num(paper.full_marks)}
           </div>
         </div>
       </Header>
 
       <Page className="pb-36">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold">प्रश्नहरू</h2>
+          <h2 className="text-xl font-bold">{t('प्रश्नहरू')}</h2>
           <div className="flex gap-2">
             <button
               className="btn-plain min-h-[44px] px-3"
               onClick={() => {
-                toast('सुरक्षित भयो।');
+                toast(t('सुरक्षित भयो।'));
                 void syncNow();
               }}
             >
-              <Save size={18} /> सुरक्षित गर्नुहोस्
+              <Save size={18} /> {t('सुरक्षित गर्नुहोस्')}
             </button>
             <button className="btn-soft min-h-[44px] px-3" onClick={() => navigate(`/paper/${paperId}/preview`)}>
-              <Eye size={18} /> पूर्वावलोकन
+              <Eye size={18} /> {t('पूर्वावलोकन')}
             </button>
           </div>
         </div>
@@ -153,7 +153,7 @@ export function Builder({ paperId }: { paperId: string }) {
         <div ref={list} className="space-y-3">
           {questions.map((q, i) => (
             <Fragment key={q.id}>
-              {q.group_label && q.group_label !== questions[i - 1]?.group_label && <h3 className="pt-1 text-center font-bold">— समूह ‘{q.group_label}’ —</h3>}
+              {q.group_label && q.group_label !== questions[i - 1]?.group_label && <h3 className="pt-1 text-center font-bold">— {t('समूह ‘{g}’', { g: q.group_label })} —</h3>}
               {drag && drag.id !== q.id && drag.to === questions.filter((x) => x.id !== drag.id).indexOf(q) && <div className="h-1.5 rounded-full bg-accent" />}
               <QuestionCard q={q} n={i + 1} last={i === questions.length - 1} drag={drag} onGrip={onGrip(q)} />
             </Fragment>
@@ -162,11 +162,11 @@ export function Builder({ paperId }: { paperId: string }) {
         </div>
 
         <button className="btn-primary mt-4 min-h-[60px] w-full text-lg" onClick={() => navigate(`/paper/${paperId}/add`)}>
-          <Plus /> प्रश्न नम्बर {nep(questions.length + 1)} थप्नुहोस्
+          <Plus /> {t('प्रश्न नम्बर {n} थप्नुहोस्', { n: num(questions.length + 1) })}
         </button>
         {questions.length === 0 && preset && (
           <button className="btn-soft mt-2 w-full" disabled={busy} onClick={() => void scaffold()}>
-            CDC ढाँचाबाट सुरु गर्नुहोस्
+            {t('CDC ढाँचाबाट सुरु गर्नुहोस्')}
           </button>
         )}
       </Page>
@@ -177,7 +177,7 @@ export function Builder({ paperId }: { paperId: string }) {
         role="status"
         data-testid="marks"
       >
-        अङ्क: {nep(total)} / {paper.full_marks === null ? '—' : nep(paper.full_marks)}
+        {t('अङ्क')}: {num(total)} / {paper.full_marks === null ? '—' : num(paper.full_marks)}
       </div>
     </>
   );
