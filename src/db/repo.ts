@@ -70,10 +70,13 @@ export async function deleteClass(id: string): Promise<boolean> {
   return true;
 }
 
-export async function saveName(display_name: string): Promise<void> {
-  if (await db.profiles.get(PROFILE_ID)) await patch<Profile>('profiles', PROFILE_ID, { display_name, deleted_at: null });
-  else await create<Profile>('profiles', { display_name }, PROFILE_ID);
+async function saveProfile(changes: Partial<Fields<Profile>>): Promise<void> {
+  if (await db.profiles.get(PROFILE_ID)) await patch<Profile>('profiles', PROFILE_ID, { ...changes, deleted_at: null });
+  else await create<Profile>('profiles', { display_name: '', ...changes }, PROFILE_ID);
 }
+
+export const saveName = (display_name: string) => saveProfile({ display_name });
+export const saveAvatar = (avatar: string | null) => saveProfile({ avatar });
 
 /* ---------- papers and questions ---------- */
 
