@@ -6,7 +6,7 @@ import { questionsOf, saveQuestion } from '../db/repo';
 import { blockMarks, newBlock, newContent, TEMPLATE_ORDER, TEMPLATES } from '../domain/templates';
 import type { Block, Content, GroupLabel, TemplateType } from '../domain/types';
 import { BlockEditor } from '../editors/BlockEditor';
-import { nep } from '../lib/nepali';
+import { num, t as tr } from '../lib/i18n';
 import { goBack, navigate } from '../lib/router';
 import { useAutosave } from '../lib/useAutosave';
 import { QuestionView } from '../paper/Render';
@@ -26,12 +26,12 @@ function Alternative({ content, onChange }: { content: Content; onChange: (alt: 
     return choosing ? (
       <div className="card">
         <Choices<TemplateType | null>
-          label="अथवा प्रश्नको ढाँचा"
+          label={tr('अथवा प्रश्नको ढाँचा')}
           value={null}
-          onChange={(t) => {
-            if (!t) return;
+          onChange={(kind) => {
+            if (!kind) return;
             setChoosing(false);
-            const block = newBlock(t) as Block;
+            const block = newBlock(kind) as Block;
             // the same kind of writing on both sides is the usual choice
             if (block.type === 'writing' && content.type === 'writing') {
               block.data.kind = content.data.kind;
@@ -40,12 +40,12 @@ function Alternative({ content, onChange }: { content: Content; onChange: (alt: 
             }
             onChange(block);
           }}
-          options={[content.type, ...TEMPLATE_ORDER.filter((t) => t !== content.type)].map((t) => [t, TEMPLATES[t].name])}
+          options={[content.type, ...TEMPLATE_ORDER.filter((k) => k !== content.type)].map((k) => [k, tr(TEMPLATES[k].name)])}
         />
       </div>
     ) : (
       <button className="btn-soft w-full" onClick={() => setChoosing(true)}>
-        <Plus size={20} /> “अथवा” विकल्प थप्नुहोस्
+        <Plus size={20} /> {tr('“अथवा” विकल्प थप्नुहोस्')}
       </button>
     );
   }
@@ -55,12 +55,12 @@ function Alternative({ content, onChange }: { content: Content; onChange: (alt: 
   return (
     <section className="space-y-3 border-t-4 border-double border-line pt-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold">अथवा · {TEMPLATES[alt.type].name}</h2>
+        <h2 className="text-lg font-bold">{tr('अथवा')} · {tr(TEMPLATES[alt.type].name)}</h2>
         <button
           className="iconbtn"
-          aria-label="अथवा हटाउनुहोस्"
+          aria-label={tr('अथवा हटाउनुहोस्')}
           onClick={async () => {
-            if (await confirmAsk('“अथवा” प्रश्न हटाउने?', 'हटाउनुहोस्')) onChange(null);
+            if (await confirmAsk(tr('“अथवा” प्रश्न हटाउने?'), tr('हटाउनुहोस्'))) onChange(null);
           }}
         >
           <Trash2 size={21} />
@@ -69,7 +69,7 @@ function Alternative({ content, onChange }: { content: Content; onChange: (alt: 
       <BlockEditor block={alt} onChange={onChange} />
       {a !== null && b !== null && a !== b && (
         <p className="rounded-ctl bg-amber-soft p-3 text-amber">
-          दुई विकल्पको अङ्क फरक छ ({nep(a)} र {nep(b)})। जम्मामा पहिलोको अङ्क मात्र गनिन्छ।
+          {tr('दुई विकल्पको अङ्क फरक छ ({a} र {b})। जम्मामा पहिलोको अङ्क मात्र गनिन्छ।', { a: num(a), b: num(b) })}
         </p>
       )}
     </section>
@@ -85,30 +85,30 @@ function Form({ paperId, id, number, initial }: { paperId: string; id: string; n
   const done = async () => {
     try {
       await saveNow();
-      toast('सुरक्षित भयो।');
+      toast(tr('सुरक्षित भयो।'));
       goBack(`/paper/${paperId}`);
     } catch {
-      toast('सुरक्षित हुन सकेन। फोनमा ठाउँ छ कि हेर्नुहोस्।');
+      toast(tr('सुरक्षित हुन सकेन। फोनमा ठाउँ छ कि हेर्नुहोस्।'));
     }
   };
 
   return (
     <>
       <Header
-        title={`प्रश्न नम्बर ${nep(number)}`}
+        title={tr('प्रश्न नम्बर {n}', { n: num(number) })}
         back={`/paper/${paperId}`}
         actions={
           <button className="btn-primary min-h-[44px]" onClick={() => void done()}>
-            <Check size={20} /> भयो
+            <Check size={20} /> {tr('भयो')}
           </button>
         }
       >
         <div className="flex items-center justify-between px-2 text-ink-2">
           <span>
-            {TEMPLATES[content.type].name} · {nep(blockMarks(content) ?? 0)} अङ्क
+            {tr(TEMPLATES[content.type].name)} · {tr('{n} अङ्क', { n: num(blockMarks(content) ?? 0) })}
           </span>
           <button className="flex min-h-[40px] items-center gap-1 font-semibold text-accent" aria-pressed={preview} onClick={() => setPreview(!preview)}>
-            {preview ? <EyeOff size={18} /> : <Eye size={18} />} {preview ? 'लुकाउनुहोस्' : 'कागजमा हेर्नुहोस्'}
+            {preview ? <EyeOff size={18} /> : <Eye size={18} />} {preview ? tr('लुकाउनुहोस्') : tr('कागजमा हेर्नुहोस्')}
           </button>
         </div>
       </Header>
@@ -120,11 +120,11 @@ function Form({ paperId, id, number, initial }: { paperId: string; id: string; n
             </div>
           </div>
         )}
-        <Choices<GroupLabel | null> label="समूह" value={group} onChange={(g) => setDraft((d) => ({ ...d, group: g }))} options={[[null, 'छैन'], ['क', 'क'], ['ख', 'ख'], ['ग', 'ग']]} />
+        <Choices<GroupLabel | null> label={tr('समूह')} value={group} onChange={(g) => setDraft((d) => ({ ...d, group: g }))} options={[[null, tr('छैन')], ['क', 'क'], ['ख', 'ख'], ['ग', 'ग']]} />
         <BlockEditor block={content} onChange={setBlock} />
         <Alternative content={content} onChange={(alt) => setDraft((d) => ({ ...d, content: { ...d.content, alt } }))} />
         <button className="btn-primary w-full" onClick={() => void done()}>
-          <Check size={20} /> भयो
+          <Check size={20} /> {tr('भयो')}
         </button>
       </Page>
     </>
