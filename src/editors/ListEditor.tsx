@@ -2,9 +2,10 @@ import { Plus, X } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { kaLabel, uid } from '../lib/nepali';
 import { toast } from '../ui/feedback';
+import { t } from '../lib/i18n';
 
 /** A labelled list with "+ थप्नुहोस्" and a remove button on every row. */
-export function ListEditor<T extends { id: string }>({ title, items, onChange, make, children, add = 'थप्नुहोस्' }: {
+export function ListEditor<T extends { id: string }>({ title, items, onChange, make, children, add = t('थप्नुहोस्') }: {
   title: string;
   items: T[];
   onChange: (items: T[]) => void;
@@ -23,8 +24,8 @@ export function ListEditor<T extends { id: string }>({ title, items, onChange, m
       .flat()
       .some((v) => typeof v === 'string' && v !== gone.id && v.trim() !== '');
     if (!typed) return;
-    toast('हटाइयो।', {
-      label: 'फिर्ता ल्याउनुहोस्',
+    toast(t('हटाइयो।'), {
+      label: t('फिर्ता ल्याउनुहोस्'),
       run: () => {
         const now = latest.current.items;
         latest.current.onChange([...now.slice(0, index), gone, ...now.slice(index)]);
@@ -39,7 +40,7 @@ export function ListEditor<T extends { id: string }>({ title, items, onChange, m
         <div key={item.id} className="rounded-ctl border border-line p-2.5">
           <div className="mb-1 flex items-center justify-between">
             <span className="font-semibold text-ink-2">({kaLabel(i)})</span>
-            <button type="button" className="iconbtn h-9 w-9" aria-label={`(${kaLabel(i)}) हटाउनुहोस्`} onClick={() => removeAt(i)}>
+            <button type="button" className="iconbtn h-9 w-9" aria-label={t('({label}) हटाउनुहोस्', { label: kaLabel(i) })} onClick={() => removeAt(i)}>
               <X size={20} />
             </button>
           </div>
