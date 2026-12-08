@@ -1,5 +1,6 @@
 /** Toasts (with an optional undo) and the yes/no dialog. */
 import { useEffect, useState } from 'react';
+import { t } from '../lib/i18n';
 
 interface Toast {
   id: number;
@@ -64,7 +65,7 @@ export function Feedback() {
             {ask.text && <p className="mt-1 text-ink-2">{ask.text}</p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button className="btn-plain" onClick={() => answer(false)}>
-                रद्द गर्नुहोस्
+                {t('रद्द गर्नुहोस्')}
               </button>
               <button className="btn bg-danger text-bg" onClick={() => answer(true)}>
                 {ask.yes}
