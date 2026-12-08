@@ -210,3 +210,34 @@ test('every template opens and saves', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+test('the interface switches to English, the paper stays Nepali', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.locator('nav')).toContainText('Home');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New paper' }).click();
+  await page.getByRole('textbox', { name: 'School name', exact: true }).fill('नमुना विद्यालय');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('radio', { name: '9', exact: true }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Start adding questions' }).click();
+  await page.getByRole('button', { name: /Add question 1/ }).click();
+  await page.getByRole('button', { name: /^Write/ }).click();
+  await page.getByRole('textbox', { name: 'Passage', exact: true }).fill('नेपाल सुन्दर देश हो।');
+  await page.getByRole('button', { name: 'Done' }).first().click();
+  await page.getByRole('button', { name: 'Preview' }).click();
+
+  const sheet = page.locator('.a4');
+  await expect(sheet).toContainText('कक्षा');
+  await expect(sheet).toContainText('नेपाल सुन्दर देश हो।');
+  await expect(sheet).not.toContainText(/[A-Za-z]{3,}/);
+
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'नेपाली', exact: true }).click();
+  await expect(page.locator('nav')).toContainText('गृहपृष्ठ');
+});
