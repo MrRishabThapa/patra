@@ -17,7 +17,7 @@ export function PaperSheet({ paper, school, klass, questions }: { paper: Paper; 
     ['समय', nep(paper.time)],
   ];
   return (
-    <div className="paper">
+    <div className="paper" lang="ne">
       <div className="paper-head">
         <div className="paper-school">{nep(school?.name ?? '')}</div>
         {school?.address && <div>{nep(school.address)}</div>}
