@@ -9,3 +9,4 @@
 - रोमन → नेपाली typing (beta).
 - Autosave, offline use, Supabase sync, light and dark themes, installable on Android.
 - Bikram Sambat dates and Devanagari digits.
+- Interface in Nepali (default) or English, switched in Settings; papers always print in Nepali.
