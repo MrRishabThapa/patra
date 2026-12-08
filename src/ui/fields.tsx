@@ -1,7 +1,8 @@
 /** Text and number inputs. Text inputs can transliterate Roman typing into Nepali (बिटा). */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { nep, parseNum } from '../lib/nepali';
+import { num, t } from '../lib/i18n';
+import { parseNum } from '../lib/nepali';
 import { romanDefault } from '../lib/prefs';
 import { convertOnType, convertTail, remember, suggest, wordBefore } from '../translit/suggest';
 
@@ -120,8 +121,8 @@ export function TextField({ value, onChange, label, name, placeholder, multiline
         <button
           type="button"
           aria-pressed={roman}
-          aria-label="रोमन → नेपाली"
-          title="रोमन → नेपाली"
+          aria-label={t('रोमन → नेपाली')}
+          title={t('रोमन → नेपाली')}
           className={`absolute right-1.5 top-1.5 h-9 min-w-[36px] rounded-lg px-1 text-sm font-bold ${roman ? 'bg-accent text-on-accent' : 'bg-surface-2 text-ink-2'}`}
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => {
@@ -137,7 +138,7 @@ export function TextField({ value, onChange, label, name, placeholder, multiline
       {roman &&
         word &&
         createPortal(
-          <div className="no-print fixed inset-x-0 z-[55] flex gap-2 overflow-x-auto border-t border-line bg-surface-2 p-2" style={{ bottom: gap }} role="listbox" aria-label="शब्द सुझाव">
+          <div className="no-print fixed inset-x-0 z-[55] flex gap-2 overflow-x-auto border-t border-line bg-surface-2 p-2" style={{ bottom: gap }} role="listbox" aria-label={t('शब्द सुझाव')}>
             {[...suggest(word), word].map((s, i) => (
               <button key={s} type="button" role="option" aria-selected={i === 0} className={`chip shrink-0 ${i === 0 ? 'chip-on' : ''}`} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(s)}>
                 {s}
@@ -153,10 +154,10 @@ export function TextField({ value, onChange, label, name, placeholder, multiline
 /** Shows Devanagari digits and accepts either kind. */
 export function NumberField({ value, onChange, label, name, placeholder, className = '' }: { value: number | null; onChange: (v: number | null) => void; label?: string; name?: string; placeholder?: string; className?: string }) {
   const id = useId();
-  const [text, setText] = useState(nep(value));
+  const [text, setText] = useState(num(value));
   useEffect(() => {
     // follow outside changes without fighting what is being typed ("२." stays)
-    setText((t) => (parseNum(t) === value ? t : nep(value)));
+    setText((typed) => (parseNum(typed) === value ? typed : num(value)));
   }, [value]);
   return (
     <div className={className}>
@@ -175,7 +176,7 @@ export function NumberField({ value, onChange, label, name, placeholder, classNa
         aria-label={label ? undefined : name}
         onFocus={(e) => e.target.select()}
         onChange={(e) => {
-          const next = nep(e.target.value.replace(/[^0-9०-९.]/g, ''));
+          const next = num(e.target.value.replace(/[^0-9०-९.]/g, ''));
           setText(next);
           onChange(parseNum(next));
         }}
