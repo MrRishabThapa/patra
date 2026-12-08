@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { t } from '../lib/i18n';
 
 export function UpdateBanner() {
   const {
@@ -14,9 +15,9 @@ export function UpdateBanner() {
   if (!need) return null;
   return (
     <div className="no-print fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-3 bg-accent px-3 py-2 text-on-accent" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}>
-      <span>नयाँ संस्करण आयो।</span>
+      <span>{t('नयाँ संस्करण आयो।')}</span>
       <button className="min-h-[40px] font-bold underline" onClick={() => void updateServiceWorker(true)}>
-        अद्यावधिक गर्नुहोस्
+        {t('अद्यावधिक गर्नुहोस्')}
       </button>
     </div>
   );
