@@ -1,13 +1,14 @@
 import { ArrowLeft, FileText, Home, School, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { goBack, navigate } from '../lib/router';
+import { t } from '../lib/i18n';
 
 export function Header({ title, back, actions, children }: { title: ReactNode; back?: string; actions?: ReactNode; children?: ReactNode }) {
   return (
     <header className="no-print sticky top-0 z-20 border-b border-line bg-bg px-3 pb-2" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}>
       <div className="flex min-h-[48px] items-center gap-1">
         {back && (
-          <button className="iconbtn -ml-1" onClick={() => goBack(back)} aria-label="पछाडि">
+          <button className="iconbtn -ml-1" onClick={() => goBack(back)} aria-label={t('पछाडि')}>
             <ArrowLeft />
           </button>
         )}
@@ -35,7 +36,7 @@ export function TabBar({ path }: { path: string }) {
           return (
             <button key={to} className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-sm ${on ? 'font-bold text-accent' : 'text-ink-2'}`} aria-current={on ? 'page' : undefined} onClick={() => !on && navigate(to, { replace: path !== '/' })}>
               <Icon size={24} strokeWidth={on ? 2.4 : 1.8} />
-              {label}
+              {t(label)}
             </button>
           );
         })}
