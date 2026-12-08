@@ -3,10 +3,10 @@
  * so a column name or RLS mistake fails here and not on her phone.
  */
 import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { _setDB, db, PatraDB } from '../db/db';
-import { addClass, addQuestion, addSchool, createPaper, moveQuestion, patch, questionsOf, saveName } from '../db/repo';
+import { addClass, addQuestion, addSchool, createPaper, moveQuestion, patch, questionsOf, saveAvatar, saveName } from '../db/repo';
 import { newContent } from '../domain/templates';
 import type { School } from '../domain/types';
 import { pendingCount, syncAll } from './engine';
@@ -25,9 +25,12 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
   `);
-  const sql = readFileSync(new URL('../../supabase/migrations/20261208000000_init.sql', import.meta.url), 'utf8');
-  await pg.exec(sql);
-  await pg.exec(sql); // running it twice must be safe
+  const dir = new URL('../../supabase/migrations/', import.meta.url);
+  for (const file of readdirSync(dir).sort()) {
+    const sql = readFileSync(new URL(file, dir), 'utf8');
+    await pg.exec(sql);
+    await pg.exec(sql); // running it twice must be safe
+  }
 });
 
 const as = async (user: string) => {
@@ -63,6 +66,7 @@ describe('sync against the real schema', () => {
   it('pushes every table, restores them on a new phone and keeps other users out', async () => {
     _setDB(new PatraDB('phone-a'));
     await saveName('सीता');
+    await saveAvatar('data:image/jpeg;base64,AAAA');
     const school = await addSchool('आदर्श विद्यालय', 'पोखरा');
     const klass = await addClass(school.id, 9, 'कक्षा ९', 'क');
     const paper = await createPaper({
@@ -85,7 +89,7 @@ describe('sync against the real schema', () => {
     expect(restored.map((q) => q.id)).toEqual([first.id, second.id]);
     expect(restored[0].marks).toBe(2.5);
     expect(restored[0].content).toEqual(content);
-    expect((await db.profiles.toArray())[0].display_name).toBe('सीता');
+    expect((await db.profiles.toArray())[0]).toMatchObject({ display_name: 'सीता', avatar: 'data:image/jpeg;base64,AAAA' });
 
     // a move on phone B reaches the server and joins the other group
     await moveQuestion(paper.id, second.id, 0);
