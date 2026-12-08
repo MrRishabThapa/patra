@@ -1,7 +1,9 @@
-import { Plus } from 'lucide-react';
+import { Moon, Plus, Sun } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
 import { usePapers, useProfile } from '../db/hooks';
 import { formatBS, sameBSMonth } from '../lib/bsdate';
 import { nep } from '../lib/nepali';
+import { setThemePref } from '../lib/prefs';
 import { navigate } from '../lib/router';
 import { Empty, Logo, Page } from '../ui/bits';
 import { PaperCard } from './PaperCard';
@@ -10,6 +12,24 @@ function greeting(hour: number): string {
   if (hour < 12) return 'शुभ प्रभात';
   if (hour < 17) return 'नमस्ते';
   return 'शुभ सन्ध्या';
+}
+
+/** One tap between light and dark; सेटिङ also offers "follow the phone". */
+function ThemeButton() {
+  const dark = useSyncExternalStore(
+    (changed) => {
+      const watch = new MutationObserver(changed);
+      watch.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+      return () => watch.disconnect();
+    },
+    () => document.documentElement.dataset.theme === 'dark',
+  );
+  const label = dark ? 'उज्यालो थिम' : 'अँध्यारो थिम';
+  return (
+    <button className="iconbtn ml-auto border border-line bg-surface text-ink" aria-label={label} title={label} onClick={() => setThemePref(dark ? 'light' : 'dark')}>
+      {dark ? <Sun /> : <Moon />}
+    </button>
+  );
 }
 
 export function Home() {
@@ -33,6 +53,7 @@ export function Home() {
           </h1>
           <p className="text-ink-2">{formatBS(now)}</p>
         </div>
+        <ThemeButton />
       </div>
 
       {name === '' && (
