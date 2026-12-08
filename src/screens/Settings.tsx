@@ -12,6 +12,7 @@ import { useSync } from '../sync/useSync';
 import { Choices, Header, Page } from '../ui/bits';
 import { confirmAsk } from '../ui/feedback';
 import { TextField } from '../ui/fields';
+import { AvatarField } from './AvatarField';
 
 function NameField({ initial }: { initial: string }) {
   const [name, setName] = useAutosave(initial, (v) => saveName(v.trim()));
@@ -39,7 +40,10 @@ export function Settings() {
     <>
       <Header title={t('सेटिङ')} />
       <Page className="space-y-3">
-        <section className="card">{name !== undefined && <NameField initial={name} />}</section>
+        <section className="card space-y-4">
+          <AvatarField />
+          {name !== undefined && <NameField initial={name} />}
+        </section>
 
         <section className="card space-y-1">
           {/* the label and choices name themselves in both languages, so either reader finds them */}
