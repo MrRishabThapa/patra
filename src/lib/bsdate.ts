@@ -1,8 +1,9 @@
 /** Bikram Sambat dates. Every date shown in Patra goes through here. */
 import NepaliDate from 'nepali-date-converter';
-import { nep } from './nepali';
+import { getLang, num } from './i18n';
 
 const MONTHS = ['बैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कात्तिक', 'मंसिर', 'पुस', 'माघ', 'फागुन', 'चैत'];
+const MONTHS_EN = ['Baisakh', 'Jestha', 'Asar', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
 
 export function toBS(date: Date): { year: number; month: number; day: number } | null {
   try {
@@ -17,7 +18,7 @@ export function toBS(date: Date): { year: number; month: number; day: number } |
 export function formatBS(iso: string | Date): string {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
   const bs = toBS(d);
-  return bs ? `${nep(bs.year)} ${MONTHS[bs.month]} ${nep(bs.day)}` : '';
+  return bs ? `${num(bs.year)} ${(getLang() === 'en' ? MONTHS_EN : MONTHS)[bs.month]} ${num(bs.day)}` : '';
 }
 
 export function sameBSMonth(a: Date, b: Date): boolean {
@@ -30,5 +31,5 @@ export function sameBSMonth(a: Date, b: Date): boolean {
 export function formatBSTime(iso: string): string {
   const d = new Date(iso);
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${formatBS(d)}, ${nep(`${two(d.getHours())}:${two(d.getMinutes())}`)}`;
+  return `${formatBS(d)}, ${num(`${two(d.getHours())}:${two(d.getMinutes())}`)}`;
 }
