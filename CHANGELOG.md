@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Profile picture, set in Settings and shown on the home screen in place of the logo.
+- Needs `supabase/migrations/20261209000000_profile_avatar.sql` run before deploying.
+
 ## 1.0.0
 
 - Login, dashboard, and school → class → details flow for a new paper.
