@@ -242,3 +242,29 @@ test('the interface switches to English, the paper stays Nepali', async ({ page 
   await page.getByRole('radio', { name: 'नेपाली', exact: true }).click();
   await expect(page.locator('nav')).toContainText('गृहपृष्ठ');
 });
+
+test('a profile picture from settings shows on home and stays', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main img')).toHaveCount(0); // no logo, no picture yet
+  await page.goto('/settings');
+  // a wide picture, to check it is cropped square
+  const photo = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 900;
+    c.height = 600;
+    c.getContext('2d')!.fillRect(100, 100, 300, 300);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.getByTestId('avatar-input').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+  await expect(page.getByRole('img', { name: 'प्रोफाइल फोटो' })).toBeVisible();
+
+  await page.goto('/');
+  await page.reload();
+  const shown = page.getByRole('img', { name: 'प्रोफाइल फोटो' });
+  await expect(shown).toBeVisible();
+  expect(await shown.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([256, 256]);
+
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'फोटो हटाउनुहोस्' }).click();
+  await expect(page.getByRole('img', { name: 'प्रोफाइल फोटो' })).toHaveCount(0);
+});
