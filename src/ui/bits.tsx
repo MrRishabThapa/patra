@@ -73,9 +73,5 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 export function Logo({ size = 72 }: { size?: number }) {
-  return (
-    <div className="flex items-center justify-center rounded-2xl bg-accent font-bold text-on-accent" style={{ width: size, height: size, fontSize: size * 0.58 }} aria-hidden>
-      प
-    </div>
-  );
+  return <img src="/logo-mark.png" width={size} height={size} alt="" className="shrink-0 rounded-2xl" />;
 }
