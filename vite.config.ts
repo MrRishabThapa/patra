@@ -51,7 +51,7 @@ export default defineConfig(({ command, mode }) => {
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
-        includeAssets: ['favicon.png', 'boot.js'],
+        includeAssets: ['favicon.png', 'logo-mark.png', 'boot.js'],
         manifest: {
           name: 'पत्र: प्रश्नपत्र निर्माता',
           short_name: 'पत्र',
@@ -73,6 +73,8 @@ export default defineConfig(({ command, mode }) => {
         workbox: {
           // woff2: the Devanagari font must be on the phone for offline screens and printing
           globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'],
+          // the 1 MB source logo is only the input to scripts/make-icons.sh
+          globIgnores: ['**/Logo.png'],
           navigateFallback: '/index.html',
           cleanupOutdatedCaches: true,
           runtimeCaching: [{ urlPattern: /^https:\/\/[a-z0-9-]+\.supabase\.co\//, handler: 'NetworkOnly' }],
