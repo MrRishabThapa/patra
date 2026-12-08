@@ -2,16 +2,16 @@ import { Moon, Plus, Sun } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { usePapers, useProfile } from '../db/hooks';
 import { formatBS, sameBSMonth } from '../lib/bsdate';
-import { nep } from '../lib/nepali';
+import { num, t } from '../lib/i18n';
 import { setThemePref } from '../lib/prefs';
 import { navigate } from '../lib/router';
 import { Empty, Logo, Page } from '../ui/bits';
 import { PaperCard } from './PaperCard';
 
 function greeting(hour: number): string {
-  if (hour < 12) return 'शुभ प्रभात';
-  if (hour < 17) return 'नमस्ते';
-  return 'शुभ सन्ध्या';
+  if (hour < 12) return t('शुभ प्रभात');
+  if (hour < 17) return t('नमस्ते');
+  return t('शुभ सन्ध्या');
 }
 
 /** One tap between light and dark; सेटिङ also offers "follow the phone". */
@@ -24,7 +24,7 @@ function ThemeButton() {
     },
     () => document.documentElement.dataset.theme === 'dark',
   );
-  const label = dark ? 'उज्यालो थिम' : 'अँध्यारो थिम';
+  const label = dark ? t('उज्यालो थिम') : t('अँध्यारो थिम');
   return (
     <button className="iconbtn ml-auto border border-line bg-surface text-ink" aria-label={label} title={label} onClick={() => setThemePref(dark ? 'light' : 'dark')}>
       {dark ? <Sun /> : <Moon />}
@@ -37,10 +37,10 @@ export function Home() {
   const name = useProfile();
   const now = new Date();
   const stats: [string, number][] = [
-    ['बनाइएका प्रश्नपत्र', papers?.length ?? 0],
-    ['यो महिना', papers?.filter((p) => sameBSMonth(new Date(p.paper.created_at), now)).length ?? 0],
-    ['लेखिएका प्रश्न', papers?.reduce((n, p) => n + p.written, 0) ?? 0],
-    ['मस्यौदामा', papers?.filter((p) => p.paper.status === 'draft').length ?? 0],
+    [t('बनाइएका प्रश्नपत्र'), papers?.length ?? 0],
+    [t('यो महिना'), papers?.filter((p) => sameBSMonth(new Date(p.paper.created_at), now)).length ?? 0],
+    [t('लेखिएका प्रश्न'), papers?.reduce((n, p) => n + p.written, 0) ?? 0],
+    [t('मस्यौदामा'), papers?.filter((p) => p.paper.status === 'draft').length ?? 0],
   ];
   return (
     <Page>
@@ -49,7 +49,7 @@ export function Home() {
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold">
             {greeting(now.getHours())}
-            {name ? `, ${name} जी` : ''}
+            {name ? t(', {name} जी', { name }) : ''}
           </h1>
           <p className="text-ink-2">{formatBS(now)}</p>
         </div>
@@ -58,29 +58,29 @@ export function Home() {
 
       {name === '' && (
         <button className="btn-soft mt-4 w-full" onClick={() => navigate('/settings')}>
-          आफ्नो नाम लेख्नुहोस्
+          {t('आफ्नो नाम लेख्नुहोस्')}
         </button>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         {stats.map(([label, n]) => (
           <div key={label} className="card">
-            <div className="text-3xl font-bold text-accent">{nep(n)}</div>
+            <div className="text-3xl font-bold text-accent">{num(n)}</div>
             <div className="text-ink-2">{label}</div>
           </div>
         ))}
       </div>
 
-      <h2 className="mb-2 mt-6 text-lg font-bold">हालै बनाइएका प्रश्नपत्र</h2>
+      <h2 className="mb-2 mt-6 text-lg font-bold">{t('हालै बनाइएका प्रश्नपत्र')}</h2>
       <div className="space-y-2">
         {papers?.slice(0, 5).map((p) => <PaperCard key={p.paper.id} {...p} />)}
-        {papers?.length === 0 && <Empty title="अहिलेसम्म कुनै प्रश्नपत्र छैन">तलको + बटन थिचेर पहिलो प्रश्नपत्र बनाउनुहोस्।</Empty>}
+        {papers?.length === 0 && <Empty title={t('अहिलेसम्म कुनै प्रश्नपत्र छैन')}>{t('तलको + बटन थिचेर पहिलो प्रश्नपत्र बनाउनुहोस्।')}</Empty>}
       </div>
 
       <button
         className="fixed right-5 z-30 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-lg active:scale-95"
         style={{ bottom: 'calc(env(safe-area-inset-bottom) + 80px)' }}
-        aria-label="नयाँ प्रश्नपत्र"
+        aria-label={t('नयाँ प्रश्नपत्र')}
         onClick={() => navigate('/new')}
       >
         <Plus size={32} />
