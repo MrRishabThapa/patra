@@ -42,3 +42,4 @@ export const usePapers = () =>
   }, []);
 
 export const useProfile = () => useLiveQuery(async () => (await db.profiles.get(PROFILE_ID))?.display_name ?? '', []);
+export const useAvatar = () => useLiveQuery(async () => (await db.profiles.get(PROFILE_ID))?.avatar ?? null, []);
