@@ -225,7 +225,7 @@ export function QuestionView({ content, number }: { content: Content; number: nu
   const alt = content.alt && !isEmptyBlock(content.alt) ? content.alt : null;
   const altMarks = alt ? marksLabel(alt) : '';
   return (
-    <div className="q">
+    <div className="q" lang="ne">
       <div className="q-no">{nep(number)}.</div>
       <div className="q-body">
         <Part b={content} marks={marks} />
