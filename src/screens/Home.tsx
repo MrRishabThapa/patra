@@ -1,11 +1,11 @@
 import { Moon, Plus, Sun } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
-import { usePapers, useProfile } from '../db/hooks';
+import { useAvatar, usePapers, useProfile } from '../db/hooks';
 import { formatBS, sameBSMonth } from '../lib/bsdate';
 import { num, t } from '../lib/i18n';
 import { setThemePref } from '../lib/prefs';
 import { navigate } from '../lib/router';
-import { Empty, Logo, Page } from '../ui/bits';
+import { Empty, Page } from '../ui/bits';
 import { PaperCard } from './PaperCard';
 
 function greeting(hour: number): string {
@@ -35,6 +35,7 @@ function ThemeButton() {
 export function Home() {
   const papers = usePapers();
   const name = useProfile();
+  const avatar = useAvatar();
   const now = new Date();
   const stats: [string, number][] = [
     [t('बनाइएका प्रश्नपत्र'), papers?.length ?? 0],
@@ -45,7 +46,7 @@ export function Home() {
   return (
     <Page>
       <div className="flex items-center gap-3 pt-2" style={{ marginTop: 'env(safe-area-inset-top)' }}>
-        <Logo size={48} />
+        {avatar && <img src={avatar} alt={t('प्रोफाइल फोटो')} className="h-12 w-12 shrink-0 rounded-full object-cover" />}
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold">
             {greeting(now.getHours())}
