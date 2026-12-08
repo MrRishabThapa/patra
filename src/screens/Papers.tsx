@@ -5,6 +5,7 @@ import type { PaperStatus } from '../domain/types';
 import { navigate } from '../lib/router';
 import { Choices, Empty, Header, Page } from '../ui/bits';
 import { PaperCard } from './PaperCard';
+import { t } from '../lib/i18n';
 
 export function Papers() {
   const papers = usePapers();
@@ -12,15 +13,15 @@ export function Papers() {
   const shown = papers?.filter((p) => filter === 'all' || p.paper.status === filter);
   return (
     <>
-      <Header title="प्रश्नपत्रहरू" />
+      <Header title={t('प्रश्नपत्रहरू')} />
       <Page>
-        <Choices value={filter} onChange={setFilter} options={[['all', 'सबै'], ['draft', 'मस्यौदा'], ['final', 'अन्तिम']]} />
+        <Choices value={filter} onChange={setFilter} options={[['all', t('सबै')], ['draft', t('मस्यौदा')], ['final', t('अन्तिम')]]} />
         <div className="mt-3 space-y-2">
           {shown?.map((p) => <PaperCard key={p.paper.id} {...p} deletable />)}
-          {shown?.length === 0 && <Empty title="यहाँ कुनै प्रश्नपत्र छैन" />}
+          {shown?.length === 0 && <Empty title={t('यहाँ कुनै प्रश्नपत्र छैन')} />}
         </div>
         <button className="btn-primary mt-4 w-full" onClick={() => navigate('/new')}>
-          <Plus size={22} /> नयाँ प्रश्नपत्र
+          <Plus size={22} /> {t('नयाँ प्रश्नपत्र')}
         </button>
       </Page>
     </>
