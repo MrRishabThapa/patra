@@ -1,0 +1,156 @@
+/** One question's form. Everything saves as she types. */
+import { Check, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { db } from '../db/db';
+import { questionsOf, saveQuestion } from '../db/repo';
+import { blockMarks, newBlock, newContent, TEMPLATE_ORDER, TEMPLATES } from '../domain/templates';
+import type { Block, Content, GroupLabel, TemplateType } from '../domain/types';
+import { BlockEditor } from '../editors/BlockEditor';
+import { nep } from '../lib/nepali';
+import { goBack, navigate } from '../lib/router';
+import { useAutosave } from '../lib/useAutosave';
+import { QuestionView } from '../paper/Render';
+import { Choices, Header, Page } from '../ui/bits';
+import { confirmAsk, toast } from '../ui/feedback';
+
+interface Draft {
+  content: Content;
+  group: GroupLabel | null;
+}
+
+function Alternative({ content, onChange }: { content: Content; onChange: (alt: Block | null) => void }) {
+  const [choosing, setChoosing] = useState(false);
+  const alt = content.alt;
+
+  if (!alt) {
+    return choosing ? (
+      <div className="card">
+        <Choices<TemplateType | null>
+          label="अथवा प्रश्नको ढाँचा"
+          value={null}
+          onChange={(t) => {
+            if (!t) return;
+            setChoosing(false);
+            const block = newBlock(t) as Block;
+            // the same kind of writing on both sides is the usual choice
+            if (block.type === 'writing' && content.type === 'writing') {
+              block.data.kind = content.data.kind;
+              block.data.words = content.data.words;
+              block.instruction = content.instruction;
+            }
+            onChange(block);
+          }}
+          options={[content.type, ...TEMPLATE_ORDER.filter((t) => t !== content.type)].map((t) => [t, TEMPLATES[t].name])}
+        />
+      </div>
+    ) : (
+      <button className="btn-soft w-full" onClick={() => setChoosing(true)}>
+        <Plus size={20} /> “अथवा” विकल्प थप्नुहोस्
+      </button>
+    );
+  }
+
+  const a = blockMarks(content);
+  const b = blockMarks(alt);
+  return (
+    <section className="space-y-3 border-t-4 border-double border-line pt-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold">अथवा · {TEMPLATES[alt.type].name}</h2>
+        <button
+          className="iconbtn"
+          aria-label="अथवा हटाउनुहोस्"
+          onClick={async () => {
+            if (await confirmAsk('“अथवा” प्रश्न हटाउने?', 'हटाउनुहोस्')) onChange(null);
+          }}
+        >
+          <Trash2 size={21} />
+        </button>
+      </div>
+      <BlockEditor block={alt} onChange={onChange} />
+      {a !== null && b !== null && a !== b && (
+        <p className="rounded-ctl bg-amber-soft p-3 text-amber">
+          दुई विकल्पको अङ्क फरक छ ({nep(a)} र {nep(b)})। जम्मामा पहिलोको अङ्क मात्र गनिन्छ।
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Form({ paperId, id, number, initial }: { paperId: string; id: string; number: number; initial: Draft }) {
+  const [draft, setDraft, saveNow] = useAutosave<Draft>(initial, (d) => saveQuestion(paperId, id, d.content, d.group));
+  const [preview, setPreview] = useState(false);
+  const { content, group } = draft;
+  const setBlock = (block: Block) => setDraft((d) => ({ ...d, content: { ...block, v: 1, alt: d.content.alt } as Content }));
+
+  const done = async () => {
+    try {
+      await saveNow();
+      toast('सुरक्षित भयो।');
+      goBack(`/paper/${paperId}`);
+    } catch {
+      toast('सुरक्षित हुन सकेन। फोनमा ठाउँ छ कि हेर्नुहोस्।');
+    }
+  };
+
+  return (
+    <>
+      <Header
+        title={`प्रश्न नम्बर ${nep(number)}`}
+        back={`/paper/${paperId}`}
+        actions={
+          <button className="btn-primary min-h-[44px]" onClick={() => void done()}>
+            <Check size={20} /> भयो
+          </button>
+        }
+      >
+        <div className="flex items-center justify-between px-2 text-ink-2">
+          <span>
+            {TEMPLATES[content.type].name} · {nep(blockMarks(content) ?? 0)} अङ्क
+          </span>
+          <button className="flex min-h-[40px] items-center gap-1 font-semibold text-accent" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+            {preview ? <EyeOff size={18} /> : <Eye size={18} />} {preview ? 'लुकाउनुहोस्' : 'कागजमा हेर्नुहोस्'}
+          </button>
+        </div>
+      </Header>
+      <Page className="space-y-4 pb-40">
+        {preview && (
+          <div className="overflow-x-auto rounded-card border border-line bg-white px-3 pb-3">
+            <div className="paper" style={{ fontSize: '10.5pt' }}>
+              <QuestionView content={content} number={number} />
+            </div>
+          </div>
+        )}
+        <Choices<GroupLabel | null> label="समूह" value={group} onChange={(g) => setDraft((d) => ({ ...d, group: g }))} options={[[null, 'छैन'], ['क', 'क'], ['ख', 'ख'], ['ग', 'ग']]} />
+        <BlockEditor block={content} onChange={setBlock} />
+        <Alternative content={content} onChange={(alt) => setDraft((d) => ({ ...d, content: { ...d.content, alt } }))} />
+        <button className="btn-primary w-full" onClick={() => void done()}>
+          <Check size={20} /> भयो
+        </button>
+      </Page>
+    </>
+  );
+}
+
+export function QuestionEditor({ paperId, id, type }: { paperId: string; id: string; type: string | null }) {
+  const [loaded, setLoaded] = useState<{ number: number; initial: Draft } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const [row, all] = await Promise.all([db.questions.get(id), questionsOf(paperId)]);
+      if (!live) return;
+      const known = type && type in TEMPLATES ? (type as TemplateType) : null;
+      if (row?.deleted_at || (!row && !known)) return navigate(`/paper/${paperId}`, { replace: true });
+      const at = all.findIndex((q) => q.id === id);
+      setLoaded({
+        number: at >= 0 ? at + 1 : all.length + 1,
+        initial: row ? { content: row.content, group: row.group_label } : { content: newContent(known!), group: all.at(-1)?.group_label ?? null },
+      });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [paperId, id, type]);
+
+  return loaded && <Form paperId={paperId} id={id} number={loaded.number} initial={loaded.initial} />;
+}
