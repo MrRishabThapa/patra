@@ -77,7 +77,7 @@ export default defineConfig(({ command, mode }) => {
           globIgnores: ['**/Logo.png'],
           navigateFallback: '/index.html',
           cleanupOutdatedCaches: true,
-          runtimeCaching: [{ urlPattern: /^https:\/\/[a-z0-9-]+\.supabase\.co\//, handler: 'NetworkOnly' }],
+          // no runtimeCaching: the service worker never touches Supabase requests, so data is never served stale
         },
       }),
     ],
