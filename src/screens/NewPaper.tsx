@@ -21,13 +21,13 @@ const Pick = ({ title, subtitle, onClick }: { title: string; subtitle?: string; 
   </button>
 );
 
-export function PickSchool() {
+export function PickSchool({ back = '/', onPick = (id) => navigate(`/new/${id}`) }: { back?: string; onPick?: (id: string) => void }) {
   const schools = useSchools();
   const [adding, setAdding] = useState(false);
-  const next = (id: string) => navigate(`/new/${id}`);
+  const next = onPick;
   return (
     <>
-      <Header title={t('विद्यालय छान्नुहोस्')} back="/" />
+      <Header title={t('विद्यालय छान्नुहोस्')} back={back} />
       <Page className="space-y-3">
         {schools?.map((s) => <Pick key={s.id} title={s.name} subtitle={s.address} onClick={() => next(s.id)} />)}
         {adding || schools?.length === 0 ? (
@@ -42,13 +42,13 @@ export function PickSchool() {
   );
 }
 
-export function PickClass({ schoolId }: { schoolId: string }) {
+export function PickClass({ schoolId, back = '/new', onPick = (id) => navigate(`/new/${schoolId}/${id}`) }: { schoolId: string; back?: string; onPick?: (id: string) => void }) {
   const classes = useClasses(schoolId);
   const [adding, setAdding] = useState(false);
-  const next = (id: string) => navigate(`/new/${schoolId}/${id}`);
+  const next = onPick;
   return (
     <>
-      <Header title={t('कक्षा छान्नुहोस्')} back="/new" />
+      <Header title={t('कक्षा छान्नुहोस्')} back={back} />
       <Page className="space-y-3">
         {classes?.map((c) => <Pick key={c.id} title={classLabel(c)} onClick={() => next(c.id)} />)}
         {adding || classes?.length === 0 ? (

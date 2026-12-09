@@ -1,6 +1,6 @@
 /** One question's form. Everything saves as she types. */
 import { Check, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { db } from '../db/db';
 import { questionsOf, saveQuestion } from '../db/repo';
 import { blockMarks, newBlock, newContent, TEMPLATE_ORDER, TEMPLATES } from '../domain/templates';
@@ -13,7 +13,7 @@ import { QuestionView } from '../paper/Render';
 import { Choices, Header, Page } from '../ui/bits';
 import { confirmAsk, toast } from '../ui/feedback';
 
-interface Draft {
+export interface Draft {
   content: Content;
   group: GroupLabel | null;
 }
@@ -76,8 +76,18 @@ function Alternative({ content, onChange }: { content: Content; onChange: (alt: 
   );
 }
 
-function Form({ paperId, id, number, initial }: { paperId: string; id: string; number: number; initial: Draft }) {
-  const [draft, setDraft, saveNow] = useAutosave<Draft>(initial, (d) => saveQuestion(paperId, id, d.content, d.group));
+interface FormProps<D extends Draft> {
+  number: number;
+  back: string;
+  initial: D;
+  save: (draft: D) => Promise<void>;
+  /** extra rows above the group choice */
+  extra?: (draft: D, set: (changes: Partial<D>) => void) => ReactNode;
+}
+
+/** The form for one question, used for papers and for the question bank. */
+export function QuestionForm<D extends Draft>({ number, back, initial, save, extra }: FormProps<D>) {
+  const [draft, setDraft, saveNow] = useAutosave<D>(initial, save);
   const [preview, setPreview] = useState(false);
   const { content, group } = draft;
   const setBlock = (block: Block) => setDraft((d) => ({ ...d, content: { ...block, v: 1, alt: d.content.alt } as Content }));
@@ -86,7 +96,7 @@ function Form({ paperId, id, number, initial }: { paperId: string; id: string; n
     try {
       await saveNow();
       toast(tr('सुरक्षित भयो।'));
-      goBack(`/paper/${paperId}`);
+      goBack(back);
     } catch {
       toast(tr('सुरक्षित हुन सकेन। फोनमा ठाउँ छ कि हेर्नुहोस्।'));
     }
@@ -96,7 +106,7 @@ function Form({ paperId, id, number, initial }: { paperId: string; id: string; n
     <>
       <Header
         title={tr('प्रश्न नम्बर {n}', { n: num(number) })}
-        back={`/paper/${paperId}`}
+        back={back}
         actions={
           <button className="btn-primary min-h-[44px]" onClick={() => void done()}>
             <Check size={20} /> {tr('भयो')}
@@ -120,6 +130,7 @@ function Form({ paperId, id, number, initial }: { paperId: string; id: string; n
             </div>
           </div>
         )}
+        {extra?.(draft, (changes) => setDraft((d) => ({ ...d, ...changes })))}
         <Choices<GroupLabel | null> label={tr('समूह')} value={group} onChange={(g) => setDraft((d) => ({ ...d, group: g }))} options={[[null, tr('छैन')], ['क', 'क'], ['ख', 'ख'], ['ग', 'ग']]} />
         <BlockEditor block={content} onChange={setBlock} />
         <Alternative content={content} onChange={(alt) => setDraft((d) => ({ ...d, content: { ...d.content, alt } }))} />
@@ -152,5 +163,9 @@ export function QuestionEditor({ paperId, id, type }: { paperId: string; id: str
     };
   }, [paperId, id, type]);
 
-  return loaded && <Form paperId={paperId} id={id} number={loaded.number} initial={loaded.initial} />;
+  return (
+    loaded && (
+      <QuestionForm<Draft> number={loaded.number} back={`/paper/${paperId}`} initial={loaded.initial} save={(d) => saveQuestion(paperId, id, d.content, d.group)} />
+    )
+  );
 }
