@@ -12,6 +12,41 @@
 Free projects pause after about a week without use. The app keeps working and her papers stay on
 the phone; restore the project in the dashboard and sync again.
 
+### 1b. Drafts (version 1.2.0 and later)
+
+The migration `20261210000000_drafts.sql` also creates the AI usage limit (40 requests an hour and
+120 a day per account). Run it **before** deploying 1.2.0: until then sync stops with a
+“server update pending” notice after her papers have synced, and the draft tab can't save.
+
+## 1c. The AI that reads scanned pages (version 1.2.0 and later)
+
+Reading a set needs a vision model, called from the Pages Functions in `functions/` so the key
+never reaches the phone. **OpenCode's free models only work inside the OpenCode program**; a server
+can't call them, so this needs a paid model on an OpenCode API key (or any other OpenAI-compatible
+service).
+
+1. OpenCode console → add a little credit and create an **API key** (a page costs a fraction of a
+   cent with the default model, `deepseek-v4.1-flash`).
+2. Set these on the Pages project (secrets are only used by the *next* deployment, so deploy after):
+
+   ```bash
+   npx wrangler pages secret put OPENCODE_API_KEY --project-name patra
+   npx wrangler pages secret put SUPABASE_URL --project-name patra       # same as VITE_SUPABASE_URL
+   npx wrangler pages secret put SUPABASE_ANON_KEY --project-name patra  # same as VITE_SUPABASE_ANON_KEY
+   # optional, to use another provider or model:
+   npx wrangler pages secret put AI_BASE_URL --project-name patra   # e.g. https://api.example.com/v1
+   npx wrangler pages secret put AI_MODEL --project-name patra
+   npx wrangler pages secret put AI_MAX_TOKENS --project-name patra  # default 16000; lower it if the provider says it is too high
+   ```
+
+3. Check: sign in on the phone, open ड्राफ्ट, add a set and read it. Errors from the AI are written
+   to the function log: `npx wrangler pages deployment tail --project-name patra`.
+
+Only signed-in users can use `/api/extract` and `/api/qr-fetch`, each call is counted in Supabase
+(`claim_ai_call`), and the prompt is fixed on the server. The model sees the photographed pages:
+choose a provider whose data terms you are happy with. Free OpenCode models may use prompts to
+improve the models.
+
 ## 2. Cloudflare Pages
 
 ### From this computer
@@ -45,6 +80,9 @@ it would override the dashboard variables.
 - Type with her usual keyboard, with the “रो” button on and off. If the Roman typing misbehaves,
   turn it off in सेटिङ.
 - Turn on Airplane mode, close the app and open it again.
+- ड्राफ्ट: add a set from a real page (camera permission appears the first time you scan a QR),
+  read it, compare it with the photo and approve it. Read a page with the real book's spelling
+  questions: those are where the AI is most likely to slip.
 
 ## The logo
 

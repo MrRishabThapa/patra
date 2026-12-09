@@ -19,6 +19,8 @@ numbering, the marks and the page layout.
 - **Marks add up as you type**, and you can see whether they match the full marks.
 - **Starting patterns** for classes 8 and 9 (CDC).
 - **A4 preview, print and Save as PDF.**
+- **Draft from model-question sets.** Scan the sets of a book (QR, photos or PDF), check what the
+  AI read, and mix a full exam or a 20-mark test from them, at random or by hand.
 - **Works without internet.** Everything is saved on the phone first and backed up when online.
 - **Nepali interface, or English** if you prefer. The printed paper is always in Nepali.
 - Type in Nepali with your own keyboard, or in Roman letters (beta). Light and dark themes.
@@ -63,6 +65,20 @@ All names and questions below are made-up sample data.
    क, ख or ग if the paper has groups.
 6. Reorder questions with the arrows or by dragging. You can also copy or remove them.
 7. Check the bar at the bottom: it shows the marks so far against the full marks.
+
+### Make a paper from model-question sets (ड्राफ्ट)
+
+1. Open the **ड्राफ्ट** tab, tap **नयाँ ड्राफ्ट** and choose the school and class.
+2. Tap **पहिलो सेट थप्नुहोस्**. Add every page of the set, in order: photos from the camera or
+   gallery, a PDF, or scan the book's QR code. Scanning needs internet.
+3. Tap **प्रश्न निकाल्नुहोस्**. When it is ready, compare each question with the page photos
+   (**पाना हेर्नुहोस्**), fix mistakes, then tap **जाँच भयो, प्रश्न बैंकमा राख्नुहोस्**.
+   Do the same for the other sets with **अर्को सेट थप्नुहोस्**.
+4. Tap **ड्राफ्ट बनाउनुहोस्**: choose the kind of exam and the total marks, then mix at random
+   (**फेरि मिलाउनुहोस्**, 🔄 swap one, 🔒 lock one) or pick by hand.
+5. Tap **प्रश्नपत्र बनाउनुहोस्** to get a normal paper to edit and print.
+
+The question bank, mixing and making the paper work without internet.
 
 ### Print or send it
 
