@@ -129,6 +129,13 @@ export async function initSync(): Promise<void> {
   if (navigator.onLine) void syncNow();
 }
 
+/** The signed-in session's token, for our own server functions. null when there is none. */
+export async function accessToken(): Promise<string | null> {
+  if (!state.configured || !read(SIGNED_IN_KEY)) return null;
+  const { data } = await (await client()).auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
 /** Email and password only; accounts are created in the Supabase dashboard. Returns a Nepali error or null. */
 export async function signIn(email: string, password: string): Promise<string | null> {
   try {

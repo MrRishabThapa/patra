@@ -12,11 +12,11 @@ export const onWrite = (f: () => void) => {
   listeners.add(f);
   return () => void listeners.delete(f);
 };
-const wrote = () => listeners.forEach((f) => f());
+export const wrote = () => listeners.forEach((f) => f());
 
 export const PROFILE_ID = '00000000-0000-4000-8000-000000000001';
 
-type Fields<T> = Omit<T, keyof Base>;
+export type Fields<T> = Omit<T, keyof Base>;
 const table = (name: SyncedTable) => db.table(name);
 
 /** Never goes backwards, even if the phone clock does. */
@@ -26,7 +26,7 @@ function stamp(previous?: string): string {
   return new Date(Math.max(now, before + 1)).toISOString();
 }
 
-async function create<T extends Base>(name: SyncedTable, fields: Fields<T>, id: string = uid()): Promise<T> {
+export async function create<T extends Base>(name: SyncedTable, fields: Fields<T>, id: string = uid()): Promise<T> {
   const at = stamp();
   const row = { ...fields, id, created_at: at, updated_at: at, deleted_at: null, dirty: 1 } as unknown as T;
   await table(name).put(row);
@@ -54,8 +54,9 @@ export const addSchool = (name: string, address = '') => create<School>('schools
 export const addClass = (school_id: string, grade: number | null, name: string, section = '') =>
   create<SchoolClass>('classes', { school_id, grade, name: name.trim(), section: section.trim() });
 
-/** A school or class with papers can't be deleted: the papers print its name. */
-export const papersUsing = async (key: 'school_id' | 'class_id', id: string) => alive(await db.papers.where(key).equals(id).toArray()).length;
+/** A school or class with papers or drafts can't be deleted: they show its name. */
+export const papersUsing = async (key: 'school_id' | 'class_id', id: string) =>
+  alive(await db.papers.where(key).equals(id).toArray()).length + alive(await db.draft_projects.toArray()).filter((p) => p[key] === id).length;
 
 export async function deleteSchool(id: string): Promise<boolean> {
   if (await papersUsing('school_id', id)) return false;
