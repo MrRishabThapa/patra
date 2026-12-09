@@ -15,6 +15,8 @@ function wanted(): string[] {
   for (const [file, code] of Object.entries(sources)) {
     if (file.endsWith('/en.ts')) continue;
     for (const m of code.matchAll(/\btr?\('((?:[^'\\]|\\.)*)'/g)) out.push(m[1]);
+    // the scan and draft screens pass many strings through t() later, from constants
+    if (/\/(scan|screens\/drafts)\//.test(file)) for (const m of code.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) out.push(m[1]);
     for (const m of code.matchAll(/setError\('([^']+)'\)/g)) out.push(m[1]);
     if (/\/(errors|controller)\.ts$/.test(file)) for (const m of code.matchAll(/return '([^']+)'|\? '([^']+)'|: '([^']+)';/g)) out.push(m[1] ?? m[2] ?? m[3]);
     if (file.endsWith('/bits.tsx')) for (const m of code.matchAll(/label: '([^']+)'/g)) out.push(m[1]);
