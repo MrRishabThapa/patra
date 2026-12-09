@@ -74,8 +74,9 @@ export default defineConfig(({ command, mode }) => {
           // woff2: the Devanagari font must be on the phone for offline screens and printing
           globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'],
           // the 1 MB source logo is only the input to scripts/make-icons.sh
-          globIgnores: ['**/Logo.png'],
+          globIgnores: ['**/Logo.png', '**/pdf-*.js', '**/pdf.worker*', '**/jsQR-*.js'], // PDF and QR reading need internet anyway: not downloaded with the app
           navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
           // no runtimeCaching: the service worker never touches Supabase requests, so data is never served stale
         },
