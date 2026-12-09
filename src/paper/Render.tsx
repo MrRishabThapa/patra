@@ -80,7 +80,7 @@ function Body({ b }: { b: Block }): ReactNode {
             {rows.map((r, i) => (
               <tr key={r.id}>
                 <td>
-                  ({kaLabel(i)}) {printed(r.a)}
+                  {has(r.a) && <>({kaLabel(i)}) {printed(r.a)}</>}
                 </td>
                 <td>
                   ({VOWELS[i] ?? nep(i + 1)}) {printed(right[i])}

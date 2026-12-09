@@ -126,7 +126,8 @@ const countBlanks = (s: string) => s.match(BLANK)?.length ?? 0;
 export function marksParts(b: Block): { count: number; each: number | null } | { list: (number | null)[] } {
   switch (b.type) {
     case 'matching':
-      return { count: b.data.pairs.filter((p) => filled(p.a) || filled(p.b)).length, each: b.data.each };
+      // an extra meaning with no word beside it is a distractor and carries no marks
+      return { count: b.data.pairs.filter((p) => filled(p.a)).length, each: b.data.each };
     case 'blanks': {
       const texts = b.data.mode === 'passage' ? [b.data.passage] : b.data.sentences.map((s) => s.text);
       return { count: texts.reduce((n, s) => n + countBlanks(s), 0), each: b.data.each };
