@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { _setDB, db, PatraDB } from '../db/db';
+import { addSet, createProject, saveExtracted, approveSet, bankOf } from '../db/drafts';
 import { addClass, addQuestion, addSchool, createPaper, moveQuestion, patch, questionsOf, saveAvatar, saveName } from '../db/repo';
 import { newContent } from '../domain/templates';
 import type { School } from '../domain/types';
@@ -14,6 +15,7 @@ import { conflictKey, type Remote, type RemoteRow } from './remote';
 
 const MOM = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
+const TEACHER = '33333333-3333-4333-8333-333333333333';
 let pg: PGlite;
 
 beforeAll(async () => {
@@ -21,6 +23,7 @@ beforeAll(async () => {
   // the parts of Supabase the migration relies on
   await pg.exec(`
     create role authenticated;
+    create role anon;
     create schema auth;
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
@@ -62,7 +65,49 @@ const remote = (user: string): Remote => ({
   },
 });
 
+const found = (text: string) => ({ slot: 1, group: null, content: { ...newContent('long'), data: { text, marks: 4 } } as never });
+
 describe('sync against the real schema', () => {
+  it('syncs drafts, sets and the question bank, and keeps them private', async () => {
+    _setDB(new PatraDB('phone-drafts'));
+    const school = await addSchool('विद्यालय');
+    const klass = await addClass(school.id, 9, 'कक्षा ९');
+    const project = await createProject(school.id, klass.id);
+    const set = await addSet(project);
+    expect((await addSet(project)).set_no).toBe(2);
+    await saveExtracted(set, [found('पहिलो प्रश्न')]);
+    await approveSet(set.id);
+    const sent = await syncAll(remote(TEACHER));
+    expect(sent.error).toBeNull();
+    expect(await pendingCount()).toBe(0);
+
+    _setDB(new PatraDB('phone-drafts-2'));
+    expect((await syncAll(remote(TEACHER))).error).toBeNull();
+    const bank = await bankOf(klass.id);
+    expect(bank).toHaveLength(1);
+    expect(bank[0]).toMatchObject({ approved: true, slot_number: 1, marks: 4, set_id: set.id });
+    expect((await db.question_sets.get(set.id))?.status).toBe('done');
+    expect((await db.draft_projects.get(project.id))?.picks).toEqual([]);
+
+    await as(OTHER);
+    for (const t of ['draft_projects', 'question_sets', 'bank_questions']) expect((await pg.query(`select * from public.${t}`)).rows).toHaveLength(0);
+  });
+
+  it('counts AI requests per account and stops at the limit, which the app cannot reset', async () => {
+    await as(MOM);
+    const claim = async () => (await pg.query<{ ok: boolean }>('select public.claim_ai_call() as ok')).rows[0].ok;
+    for (let i = 0; i < 40; i++) expect(await claim()).toBe(true);
+    expect(await claim()).toBe(false);
+    // another account has its own allowance
+    await as(OTHER);
+    expect(await claim()).toBe(true);
+    // the table can't be read or edited directly
+    await expect(pg.query('delete from public.ai_usage')).rejects.toThrow(/permission denied/);
+    await expect(pg.query('select * from public.ai_usage')).rejects.toThrow(/permission denied/);
+    await pg.exec('reset role');
+    await pg.exec('delete from public.ai_usage');
+  });
+
   it('pushes every table, restores them on a new phone and keeps other users out', async () => {
     _setDB(new PatraDB('phone-a'));
     await saveName('सीता');
@@ -97,7 +142,7 @@ describe('sync against the real schema', () => {
     expect((await questionsOf(paper.id))[0]).toMatchObject({ id: second.id, group_label: 'क' });
 
     await as(OTHER);
-    for (const t of ['schools', 'classes', 'papers', 'questions', 'profiles']) {
+    for (const t of ['schools', 'classes', 'papers', 'questions', 'profiles', 'draft_projects', 'question_sets', 'bank_questions']) {
       expect((await pg.query(`select * from public.${t}`)).rows).toHaveLength(0);
     }
   });
