@@ -54,6 +54,64 @@ export interface Profile extends Base {
   avatar?: string | null;
 }
 
+/* ---------- drafts: scanned sets and the question bank ---------- */
+
+export type DraftKind = 'full' | 'short' | 'custom';
+export type DraftMode = 'random' | 'manual';
+export interface DraftPick {
+  /** a bank question */
+  id: string;
+  /** kept when she reshuffles */
+  locked: boolean;
+}
+
+export interface DraftProject extends Base {
+  school_id: string;
+  class_id: string;
+  title: string;
+  kind: DraftKind;
+  mode: DraftMode;
+  target_marks: number | null;
+  /** the paper she is putting together, kept so nothing is lost */
+  picks: DraftPick[];
+}
+
+export type SetSource = 'qr' | 'photo' | 'pdf';
+/** new: collecting pages · queued: waiting for internet · review: read, to be checked · done: in the bank */
+export type SetStatus = 'new' | 'queued' | 'error' | 'review' | 'done';
+
+export interface QuestionSet extends Base {
+  draft_project_id: string;
+  class_id: string;
+  /** सेट १, सेट २, … counted per class */
+  set_no: number;
+  source: SetSource;
+  status: SetStatus;
+}
+
+export interface BankQuestion extends Base {
+  class_id: string;
+  set_id: string;
+  /** its question number in the set; questions with the same number are the same kind */
+  slot_number: number | null;
+  group_label: GroupLabel | null;
+  template_type: TemplateType;
+  content: Content;
+  marks: number | null;
+  /** true once she has checked it; only then can it be used in a paper */
+  approved: boolean;
+}
+
+/** A page of a set. Kept only on the phone, and deleted once she approves the set. */
+export interface SetPage {
+  id: string;
+  set_id: string;
+  sort_order: number;
+  kind: 'image' | 'text';
+  /** a JPEG data URL, or the text fetched from a QR link */
+  data: string;
+}
+
 /* ---------- question content ---------- */
 
 export interface TextItem {
