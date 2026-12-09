@@ -1,6 +1,11 @@
 import { Fragment } from 'react';
 import { useLang } from './lib/i18n';
 import { usePath } from './lib/router';
+import { BankEditor } from './screens/drafts/BankEditor';
+import { BuildDraft } from './screens/drafts/BuildDraft';
+import { DraftList, NewDraftClass, NewDraftSchool } from './screens/drafts/DraftList';
+import { DraftScreen } from './screens/drafts/DraftScreen';
+import { SetScreen } from './screens/drafts/SetScreen';
 import { Builder } from './screens/Builder';
 import { Home } from './screens/Home';
 import { Login } from './screens/Login';
@@ -20,11 +25,23 @@ import { UpdateBanner } from './ui/UpdateBanner';
 
 function Screen({ path }: { path: string }) {
   const url = new URL(path, location.origin);
-  const [a, b, c, d] = url.pathname.split('/').filter(Boolean);
+  const [a, b, c, d, e, f] = url.pathname.split('/').filter(Boolean);
   if (a === 'papers') return <Papers />;
   if (a === 'schools') return <Schools />;
   if (a === 'settings') return <Settings />;
   if (a === 'patch-notes') return <PatchNotes />;
+  if (a === 'drafts') {
+    if (b === 'new') return c ? <NewDraftClass schoolId={c} /> : <NewDraftSchool />;
+    return <DraftList />;
+  }
+  if (a === 'draft' && b) {
+    if (c === 'build') return <BuildDraft key={b} projectId={b} />;
+    if (c === 'set' && d) {
+      if (e === 'q' && f) return <BankEditor key={f} projectId={b} setId={d} id={f} />;
+      return <SetScreen key={d} projectId={b} setId={d} />;
+    }
+    return <DraftScreen key={b} projectId={b} />;
+  }
   if (a === 'new') {
     if (c) return <NewDetails key={c} schoolId={b} classId={c} />;
     if (b) return <PickClass schoolId={b} />;
@@ -40,7 +57,7 @@ function Screen({ path }: { path: string }) {
   return <Home />;
 }
 
-const TAB_PATHS = ['/', '/papers', '/schools', '/settings'];
+const TAB_PATHS = ['/', '/papers', '/drafts', '/schools', '/settings'];
 
 export function App() {
   const path = usePath();

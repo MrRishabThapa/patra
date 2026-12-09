@@ -15,11 +15,11 @@ function SchoolCard({ school, classes }: { school: School; classes: SchoolClass[
 
   const dropSchool = async () => {
     if (!(await confirmAsk(t('विद्यालय हटाउने?'), t('हटाउनुहोस्'), school.name))) return;
-    if (!(await deleteSchool(school.id))) toast(t('यो विद्यालयका प्रश्नपत्र छन्, त्यसैले हटाउन मिलेन।'));
+    if (!(await deleteSchool(school.id))) toast(t('यो विद्यालयका प्रश्नपत्र वा ड्राफ्ट छन्, त्यसैले हटाउन मिलेन।'));
   };
   const dropClass = async (c: SchoolClass) => {
     if (!(await confirmAsk(t('कक्षा हटाउने?'), t('हटाउनुहोस्'), classLabel(c)))) return;
-    if (!(await deleteClass(c.id))) toast(t('यो कक्षाका प्रश्नपत्र छन्, त्यसैले हटाउन मिलेन।'));
+    if (!(await deleteClass(c.id))) toast(t('यो कक्षाका प्रश्नपत्र वा ड्राफ्ट छन्, त्यसैले हटाउन मिलेन।'));
   };
 
   return (

@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, Home, School, Settings } from 'lucide-react';
+import { ArrowLeft, FileText, Home, Layers, School, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { goBack, navigate } from '../lib/router';
 import { t } from '../lib/i18n';
@@ -23,6 +23,7 @@ export function Header({ title, back, actions, children }: { title: ReactNode; b
 const TABS = [
   { to: '/', label: 'गृहपृष्ठ', Icon: Home },
   { to: '/papers', label: 'प्रश्नपत्रहरू', Icon: FileText },
+  { to: '/drafts', label: 'ड्राफ्ट', Icon: Layers },
   { to: '/schools', label: 'विद्यालय', Icon: School },
   { to: '/settings', label: 'सेटिङ', Icon: Settings },
 ];
@@ -30,11 +31,11 @@ const TABS = [
 export function TabBar({ path }: { path: string }) {
   return (
     <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="mx-auto grid max-w-xl grid-cols-4">
+      <div className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map(({ to, label, Icon }) => {
           const on = path === to;
           return (
-            <button key={to} className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-sm ${on ? 'font-bold text-accent' : 'text-ink-2'}`} aria-current={on ? 'page' : undefined} onClick={() => !on && navigate(to, { replace: path !== '/' })}>
+            <button key={to} className={`flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[13px] ${on ? 'font-bold text-accent' : 'text-ink-2'}`} aria-current={on ? 'page' : undefined} onClick={() => !on && navigate(to, { replace: path !== '/' })}>
               <Icon size={24} strokeWidth={on ? 2.4 : 1.8} />
               {t(label)}
             </button>
