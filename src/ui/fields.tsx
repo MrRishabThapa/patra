@@ -1,10 +1,10 @@
 /** Text and number inputs. Text inputs can transliterate Roman typing into Nepali (बिटा). */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { num, t } from '../lib/i18n';
-import { parseNum } from '../lib/nepali';
-import { romanDefault } from '../lib/prefs';
-import { convertOnType, convertTail, remember, suggest, wordBefore } from '../translit/suggest';
+import { num, t } from '../core/lib/i18n';
+import { parseNum } from '../core/lib/nepali';
+import { romanDefault } from '../core/lib/prefs';
+import { convertOnType, convertTail, remember, suggest, wordBefore } from '../features/translit/utils/suggest';
 
 type Element = HTMLInputElement & HTMLTextAreaElement;
 
