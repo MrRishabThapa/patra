@@ -1,7 +1,7 @@
 import { ArrowLeft, FileText, Home, Layers, School, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { goBack, navigate } from '../lib/router';
-import { t } from '../lib/i18n';
+import { goBack, navigate } from '../core/lib/router';
+import { t } from '../core/lib/i18n';
 
 export function Header({ title, back, actions, children }: { title: ReactNode; back?: string; actions?: ReactNode; children?: ReactNode }) {
   return (
