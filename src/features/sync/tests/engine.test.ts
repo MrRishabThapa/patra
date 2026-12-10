@@ -28,7 +28,7 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
   `);
-  const dir = new URL('../../../../supabase/migrations', import.meta.url);
+  const dir = new URL('../../../../supabase/migrations/', import.meta.url);
   for (const file of readdirSync(dir).sort()) {
     const sql = readFileSync(new URL(file, dir), 'utf8');
     await pg.exec(sql);
