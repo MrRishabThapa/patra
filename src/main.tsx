@@ -9,9 +9,9 @@ import '@fontsource/mukta/latin-700.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { applyTheme } from './lib/prefs';
+import { applyTheme } from './core/lib/prefs';
 import './styles/index.css';
-import { initSync } from './sync/controller';
+import { initSync } from './features/sync/utils/controller';
 
 applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);

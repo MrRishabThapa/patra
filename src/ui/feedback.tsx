@@ -1,6 +1,6 @@
 /** Toasts (with an optional undo) and the yes/no dialog. */
 import { useEffect, useState } from 'react';
-import { t } from '../lib/i18n';
+import { t } from '../core/lib/i18n';
 
 interface Toast {
   id: number;
